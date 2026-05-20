@@ -82,6 +82,42 @@ CREATE TABLE IF NOT EXISTS feedback_entries (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- Reward redemptions table
+CREATE TABLE IF NOT EXISTS reward_redemptions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    item_name VARCHAR(150) NOT NULL,
+    item_cost INT NOT NULL,
+    status ENUM('pending', 'claimed', 'rejected') NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_user_id (user_id),
+    INDEX idx_status (status)
+);
+
+-- Software uploads table
+CREATE TABLE IF NOT EXISTS software_uploads (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    lab_room VARCHAR(50) NOT NULL,
+    filename VARCHAR(255) NOT NULL,
+    file_size VARCHAR(50) NOT NULL,
+    file_data LONGTEXT NOT NULL,
+    uploaded_by VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- System settings table
+CREATE TABLE IF NOT EXISTS system_settings (
+    setting_key VARCHAR(50) PRIMARY KEY,
+    setting_value TEXT NOT NULL
+);
+
+-- Insert default settings
+INSERT IGNORE INTO system_settings (setting_key, setting_value) VALUES ('reservations_enabled', '1');
+
 -- Insert default admin account (password: admin123)
 INSERT IGNORE INTO users (id_number, last_name, first_name, course, year_level, email, password_hash, remaining_sessions, reward_points, role)
 VALUES ('00-0000', 'Admin', 'System', 'BSIT', 4, 'admin@ccs.uc.edu.ph',

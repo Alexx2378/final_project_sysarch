@@ -1,9 +1,47 @@
 <?php
+// Increase limits for large file uploads (300MB+)
+ini_set('memory_limit', '512M');
+ini_set('post_max_size', '400M');
+ini_set('upload_max_filesize', '400M');
+ini_set('max_execution_time', '300');
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 require_once __DIR__ . '/../config/database.php';
+
+// Auto-create software_uploads table — stores file on disk, NOT in DB
+try {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS software_uploads (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        title VARCHAR(255) NOT NULL,
+        description TEXT,
+        lab_room VARCHAR(50) NOT NULL,
+        filename VARCHAR(255) NOT NULL,
+        file_size VARCHAR(50) NOT NULL,
+        file_path VARCHAR(500) NOT NULL,
+        uploaded_by VARCHAR(255) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )");
+    // Migrate legacy table: add file_path if missing, drop file_data if still present
+    $cols = $pdo->query("SHOW COLUMNS FROM software_uploads")->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array('file_path', $cols, true)) {
+        $pdo->exec("ALTER TABLE software_uploads ADD COLUMN file_path VARCHAR(500) NOT NULL DEFAULT '' AFTER file_size");
+    }
+    if (in_array('file_data', $cols, true)) {
+        $pdo->exec("ALTER TABLE software_uploads DROP COLUMN file_data");
+    }
+} catch (PDOException $e) {
+    // Silently continue — table may already be correct
+}
+
+// Ensure upload directory exists and is protected
+$uploadDir = __DIR__ . '/../uploads/software/';
+if (!is_dir($uploadDir)) {
+    mkdir($uploadDir, 0755, true);
+    // Block direct browser access
+    file_put_contents($uploadDir . '.htaccess', "Options -Indexes\nDeny from all\n");
+}
 
 $action = $_GET['action'] ?? '';
 
@@ -17,8 +55,14 @@ switch ($action) {
     case 'student_dashboard':
         getStudentDashboard($pdo);
         break;
-    case 'admin_dashboard':
-        getAdminDashboard($pdo);
+    case 'student_stats':
+        getStudentStats($pdo);
+        break;
+    case 'student_history':
+        getStudentSessionHistory($pdo);
+        break;
+    case 'notifications':
+        getStudentNotifications($pdo);
         break;
     case 'students':
         getStudents($pdo);
@@ -53,11 +97,26 @@ switch ($action) {
     case 'active_sessions':
         getActiveSessions($pdo);
         break;
+    case 'admin_dashboard':
+        getAdminDashboard($pdo);
+        break;
     case 'stats':
         getStats($pdo);
         break;
     case 'announcements':
         getAnnouncements($pdo);
+        break;
+    case 'get_software_uploads':
+        getSoftwareUploads($pdo);
+        break;
+    case 'get_software_file':
+        getSoftwareFile($pdo);
+        break;
+    case 'upload_software':
+        uploadSoftware($pdo);
+        break;
+    case 'delete_software':
+        deleteSoftware($pdo);
         break;
     case 'get_lab_software':
         getLabSoftware($pdo);
@@ -77,13 +136,13 @@ switch ($action) {
     case 'admin_force_logout':
         adminForceLogout($pdo);
         break;
-        break;
     case 'create_announcement':
         createAnnouncement($pdo);
         break;
     case 'feedbacks':
         getFeedbacks($pdo);
         break;
+    case 'create_feedback':
     case 'submit_feedback':
         submitFeedback($pdo);
         break;
@@ -102,6 +161,18 @@ switch ($action) {
     case 'reward_history':
         getRewardHistory($pdo);
         break;
+    case 'redeem_reward':
+        redeemReward($pdo);
+        break;
+    case 'get_redemptions':
+        getRedemptions($pdo);
+        break;
+    case 'admin_redemptions':
+        getAdminRedemptions($pdo);
+        break;
+    case 'update_redemption':
+        updateRedemption($pdo);
+        break;
     case 'award_reward_points':
         awardRewardPointsManually($pdo);
         break;
@@ -110,6 +181,12 @@ switch ($action) {
         break;
     case 'lab_occupancy':
         getLabOccupancy($pdo);
+        break;
+    case 'get_pc_statuses':
+        getPcStatuses($pdo);
+        break;
+    case 'set_pc_status':
+        setPcStatus($pdo);
         break;
     default:
         http_response_code(404);
@@ -466,16 +543,140 @@ function buildStudentNotifications(array $announcements, array $reservations, ar
 
 function getFeedbacks(PDO $pdo): void
 {
-    $stmt = $pdo->query("SELECT f.id, f.user_id, f.subject, f.message, f.status, f.created_at, f.updated_at,
-            u.id_number, u.first_name, u.last_name, u.course, u.year_level, u.email
-        FROM feedback_entries f
-        INNER JOIN users u ON u.id = f.user_id
-        ORDER BY f.created_at DESC
-        LIMIT 100");
+    $idNumber = trim($_GET['id_number'] ?? '');
+
+    if ($idNumber !== '') {
+        $stmt = $pdo->prepare("SELECT f.id, f.user_id, f.subject, f.message, f.status, f.created_at, f.updated_at,
+                u.id_number, u.first_name, u.last_name, u.course, u.year_level, u.email
+            FROM feedback_entries f
+            INNER JOIN users u ON u.id = f.user_id
+            WHERE u.id_number = :id_number
+            ORDER BY f.created_at DESC
+            LIMIT 100");
+        $stmt->execute([':id_number' => $idNumber]);
+    } else {
+        $stmt = $pdo->query("SELECT f.id, f.user_id, f.subject, f.message, f.status, f.created_at, f.updated_at,
+                u.id_number, u.first_name, u.last_name, u.course, u.year_level, u.email
+            FROM feedback_entries f
+            INNER JOIN users u ON u.id = f.user_id
+            ORDER BY f.created_at DESC
+            LIMIT 100");
+    }
 
     echo json_encode([
         'success' => true,
         'feedbacks' => $stmt->fetchAll(),
+    ]);
+}
+
+function getStudentStats(PDO $pdo): void
+{
+    $idNumber = trim($_GET['id_number'] ?? '');
+    if ($idNumber === '') {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'ID number is required']);
+        return;
+    }
+
+    $userStmt = $pdo->prepare("SELECT id FROM users WHERE id_number = :id_number AND role = 'student' LIMIT 1");
+    $userStmt->execute([':id_number' => $idNumber]);
+    $userId = (int)($userStmt->fetchColumn() ?: 0);
+
+    if ($userId <= 0) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => 'Student not found']);
+        return;
+    }
+
+    $statsStmt = $pdo->prepare("SELECT COUNT(id) as session_count, 
+           COALESCE(SUM(TIMESTAMPDIFF(SECOND, time_in, COALESCE(time_out, NOW()))), 0) as total_seconds,
+           COALESCE(MAX(TIMESTAMPDIFF(SECOND, time_in, COALESCE(time_out, NOW()))), 0) as longest_seconds
+           FROM sitin_sessions WHERE user_id = :user_id AND status = 'completed'");
+    $statsStmt->execute([':user_id' => $userId]);
+    $summaryRaw = $statsStmt->fetch();
+
+    $sessionCount = (int)$summaryRaw['session_count'];
+    $totalSeconds = (int)$summaryRaw['total_seconds'];
+    $longestSeconds = (int)$summaryRaw['longest_seconds'];
+    $averageSeconds = $sessionCount > 0 ? (int)round($totalSeconds / $sessionCount) : 0;
+
+    echo json_encode([
+        'success' => true,
+        'stats' => [
+            'session_count' => $sessionCount,
+            'total_hours' => round($totalSeconds / 3600, 1),
+            'average_duration_formatted' => formatDurationLabel($averageSeconds),
+            'longest_session_formatted' => formatDurationLabel($longestSeconds),
+        ]
+    ]);
+}
+
+function getStudentSessionHistory(PDO $pdo): void
+{
+    $idNumber = trim($_GET['id_number'] ?? '');
+    if ($idNumber === '') {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'ID number is required']);
+        return;
+    }
+
+    $userStmt = $pdo->prepare("SELECT id FROM users WHERE id_number = :id_number AND role = 'student' LIMIT 1");
+    $userStmt->execute([':id_number' => $idNumber]);
+    $userId = (int)($userStmt->fetchColumn() ?: 0);
+
+    if ($userId <= 0) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => 'Student not found']);
+        return;
+    }
+
+    $historyStmt = $pdo->prepare("SELECT id, lab_room, purpose, status, time_in, time_out, TIMESTAMPDIFF(SECOND, time_in, COALESCE(time_out, NOW())) AS duration_seconds, SEC_TO_TIME(TIMESTAMPDIFF(SECOND, time_in, COALESCE(time_out, NOW()))) AS duration_time FROM sitin_sessions WHERE user_id = :user_id ORDER BY time_in DESC LIMIT 50");
+    $historyStmt->execute([':user_id' => $userId]);
+
+    echo json_encode([
+        'success' => true,
+        'history' => $historyStmt->fetchAll()
+    ]);
+}
+
+function getStudentNotifications(PDO $pdo): void
+{
+    $idNumber = trim($_GET['id_number'] ?? '');
+    if ($idNumber === '') {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'ID number is required']);
+        return;
+    }
+
+    $userStmt = $pdo->prepare("SELECT id FROM users WHERE id_number = :id_number AND role = 'student' LIMIT 1");
+    $userStmt->execute([':id_number' => $idNumber]);
+    $userId = (int)($userStmt->fetchColumn() ?: 0);
+
+    if ($userId <= 0) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => 'Student not found']);
+        return;
+    }
+
+    $announcements = fetchAnnouncements($pdo, 'student', 15);
+
+    $reservationStmt = $pdo->prepare("SELECT lab_room, purpose, preferred_date, status, created_at FROM reservations WHERE user_id = :user_id ORDER BY created_at DESC LIMIT 15");
+    $reservationStmt->execute([':user_id' => $userId]);
+    $reservations = $reservationStmt->fetchAll();
+
+    $feedbackStmt = $pdo->prepare("SELECT subject, message, status, created_at FROM feedback_entries WHERE user_id = :user_id ORDER BY created_at DESC LIMIT 15");
+    $feedbackStmt->execute([':user_id' => $userId]);
+    $feedbacks = $feedbackStmt->fetchAll();
+
+    $rewardStmt = $pdo->prepare("SELECT points, description, created_at FROM reward_events WHERE user_id = :user_id ORDER BY created_at DESC LIMIT 15");
+    $rewardStmt->execute([':user_id' => $userId]);
+    $rewards = $rewardStmt->fetchAll();
+
+    $notifications = buildStudentNotifications($announcements, $reservations, $feedbacks, $rewards);
+
+    echo json_encode([
+        'success' => true,
+        'notifications' => $notifications
     ]);
 }
 
@@ -788,6 +989,7 @@ function getAdminDashboard(PDO $pdo): void
     $currentlySitin = (int)$pdo->query("SELECT COUNT(*) FROM sitin_sessions WHERE status = 'active'")->fetchColumn();
     $totalSitin = (int)$pdo->query("SELECT COUNT(*) FROM sitin_sessions")->fetchColumn();
     $totalRewardPoints = (int)$pdo->query("SELECT COALESCE(SUM(reward_points), 0) FROM users WHERE role = 'student'")->fetchColumn();
+    $pendingReservations = (int)$pdo->query("SELECT COUNT(*) FROM reservations WHERE status = 'pending'")->fetchColumn();
 
     $languageLabels = [
         'C Programming',
@@ -826,9 +1028,10 @@ function getAdminDashboard(PDO $pdo): void
         'success' => true,
         'stats' => [
             'registered_students' => $totalStudents,
-            'currently_sitin' => $currentlySitin,
-            'total_sitin' => $totalSitin,
+            'currently_sitin'     => $currentlySitin,
+            'total_sitin'         => $totalSitin,
             'total_reward_points' => $totalRewardPoints,
+            'pending_reservations'=> $pendingReservations,
         ],
         'language_usage' => $languageCounts,
         'leaderboard' => getRewardLeaderboard($pdo, 10),
@@ -837,7 +1040,7 @@ function getAdminDashboard(PDO $pdo): void
 
 function getStudents(PDO $pdo): void
 {
-    $stmt = $pdo->query("SELECT id, id_number, last_name, first_name, middle_name, course, year_level, email, address
+    $stmt = $pdo->query("SELECT id, id_number, last_name, first_name, middle_name, course, year_level, email, address, remaining_sessions, reward_points
         FROM users
         WHERE role = 'student'
         ORDER BY last_name ASC, first_name ASC");
@@ -858,7 +1061,7 @@ function searchStudents(PDO $pdo): void
     }
 
     $like = '%' . $query . '%';
-    $stmt = $pdo->prepare("SELECT id, id_number, last_name, first_name, middle_name, course, year_level, email, address
+    $stmt = $pdo->prepare("SELECT id, id_number, last_name, first_name, middle_name, course, year_level, email, address, remaining_sessions, reward_points
         FROM users
         WHERE role = 'student'
           AND (
@@ -1399,8 +1602,466 @@ function getLabOccupancy(PDO $pdo): void
         $occupied[] = $row['lab_room'];
     }
 
+    // Also return admin-set statuses
+    $statusStmt = $pdo->query("SELECT pc_id, status FROM pc_statuses ORDER BY CAST(SUBSTRING(pc_id,2) AS UNSIGNED)");
+    $statuses = [];
+    foreach ($statusStmt->fetchAll() as $row) {
+        $statuses[$row['pc_id']] = $row['status'];
+    }
+
     echo json_encode([
         'success' => true,
         'occupied' => $occupied,
+        'statuses' => $statuses,
     ]);
+}
+
+function getPcStatuses(PDO $pdo): void
+{
+    // Ensure all 50 PCs exist
+    $insert = $pdo->prepare("INSERT IGNORE INTO pc_statuses (pc_id, status) VALUES (:pc_id, 'available')");
+    for ($i = 1; $i <= 50; $i++) {
+        $insert->execute([':pc_id' => 'S' . $i]);
+    }
+
+    $stmt = $pdo->query("SELECT pc_id, status FROM pc_statuses ORDER BY CAST(SUBSTRING(pc_id,2) AS UNSIGNED)");
+    $statuses = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $statuses[$row['pc_id']] = $row['status'];
+    }
+
+    // Also get currently occupied PCs from active sessions
+    $occStmt = $pdo->query("SELECT DISTINCT lab_room FROM sitin_sessions WHERE status = 'active'");
+    $occupied = array_column($occStmt->fetchAll(), 'lab_room');
+
+    echo json_encode([
+        'success' => true,
+        'statuses' => $statuses,
+        'occupied' => $occupied,
+    ]);
+}
+
+function setPcStatus(PDO $pdo): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        return;
+    }
+
+    $data = json_decode(file_get_contents('php://input'), true);
+    $allowed = ['available', 'maintenance', 'out_of_order'];
+
+    // Bulk update: { pcs: ['S1','S2',...], status: 'maintenance' }
+    // Single update: { pc_id: 'S1', status: 'maintenance' }
+    // Bulk all: { all: true, status: 'available' }
+
+    if (!empty($data['all'])) {
+        $status = in_array($data['status'], $allowed, true) ? $data['status'] : 'available';
+        $pdo->prepare("UPDATE pc_statuses SET status = :status")->execute([':status' => $status]);
+        echo json_encode(['success' => true, 'message' => 'All PCs updated']);
+        return;
+    }
+
+    if (!empty($data['pcs']) && is_array($data['pcs'])) {
+        $status = in_array($data['status'], $allowed, true) ? $data['status'] : 'available';
+        $stmt = $pdo->prepare("INSERT INTO pc_statuses (pc_id, status) VALUES (:pc_id, :status)
+            ON DUPLICATE KEY UPDATE status = VALUES(status)");
+        foreach ($data['pcs'] as $pc) {
+            $pc = trim((string)$pc);
+            if (preg_match('/^S([1-9]|[1-4][0-9]|50)$/', $pc)) {
+                $stmt->execute([':pc_id' => $pc, ':status' => $status]);
+            }
+        }
+        echo json_encode(['success' => true, 'message' => 'PCs updated']);
+        return;
+    }
+
+    $pcId = trim((string)($data['pc_id'] ?? ''));
+    $status = $data['status'] ?? 'available';
+
+    if (!preg_match('/^S([1-9]|[1-4][0-9]|50)$/', $pcId)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Invalid PC id']);
+        return;
+    }
+    if (!in_array($status, $allowed, true)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Invalid status']);
+        return;
+    }
+
+    $stmt = $pdo->prepare("INSERT INTO pc_statuses (pc_id, status) VALUES (:pc_id, :status)
+        ON DUPLICATE KEY UPDATE status = VALUES(status)");
+    $stmt->execute([':pc_id' => $pcId, ':status' => $status]);
+
+    echo json_encode(['success' => true, 'message' => 'PC status updated']);
+}
+
+function getSoftwareUploads(PDO $pdo): void
+{
+    $lab = trim($_GET['lab'] ?? '');
+    // OPTIMIZATION: Exclude file_data (LONGTEXT) from list to prevent memory issues and slow loads
+    $sql = "SELECT id, title, description, lab_room as lab, filename, file_size as size, uploaded_by as uploadedBy, created_at as date 
+            FROM software_uploads";
+    $params = [];
+    
+    if ($lab !== '' && $lab !== 'All Labs') {
+        $sql .= " WHERE lab_room = :lab OR lab_room = 'All Labs'";
+        $params[':lab'] = $lab;
+    }
+    
+    $sql .= " ORDER BY created_at DESC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    
+    echo json_encode([
+        'success' => true,
+        'software' => $stmt->fetchAll()
+    ]);
+}
+
+function getSoftwareFile(PDO $pdo): void
+{
+    $id = (int)($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Invalid ID']);
+        return;
+    }
+
+    $stmt = $pdo->prepare("SELECT filename, file_path FROM software_uploads WHERE id = :id LIMIT 1");
+    $stmt->execute([':id' => $id]);
+    $file = $stmt->fetch();
+
+    if (!$file) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => 'File not found']);
+        return;
+    }
+
+    $uploadDir = __DIR__ . '/../uploads/software/';
+    $fullPath  = $uploadDir . basename($file['file_path']);
+
+    if (!is_file($fullPath)) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => 'Physical file missing on server.']);
+        return;
+    }
+
+    // Stream the file directly — no base64, no memory bloat
+    $mime = mime_content_type($fullPath) ?: 'application/octet-stream';
+    header('Content-Description: File Transfer');
+    header('Content-Type: ' . $mime);
+    header('Content-Disposition: attachment; filename="' . addslashes($file['filename']) . '"');
+    header('Content-Length: ' . filesize($fullPath));
+    header('Cache-Control: must-revalidate');
+    header('Pragma: public');
+    // Remove JSON content-type set at top of file
+    header_remove('Content-Type');
+    header('Content-Type: ' . $mime);
+    flush();
+    readfile($fullPath);
+    exit;
+}
+
+function uploadSoftware(PDO $pdo): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        return;
+    }
+
+    // ── Validate fields sent as POST form fields ──
+    $title       = trim($_POST['title'] ?? '');
+    $description = trim($_POST['description'] ?? '');
+    $lab         = trim($_POST['lab'] ?? 'All Labs');
+    $uploadedBy  = trim($_POST['uploadedBy'] ?? 'Admin');
+
+    if ($title === '') {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Title is required.']);
+        return;
+    }
+
+    // ── Validate uploaded file ──
+    if (!isset($_FILES['file']) || $_FILES['file']['error'] === UPLOAD_ERR_NO_FILE) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'No file was uploaded.']);
+        return;
+    }
+
+    $file = $_FILES['file'];
+
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        $phpErrors = [
+            UPLOAD_ERR_INI_SIZE   => 'File exceeds the server upload_max_filesize limit. Ask your admin to raise it in php.ini.',
+            UPLOAD_ERR_FORM_SIZE  => 'File exceeds the MAX_FILE_SIZE directive in the form.',
+            UPLOAD_ERR_PARTIAL    => 'File was only partially uploaded. Try again.',
+            UPLOAD_ERR_NO_TMP_DIR => 'Missing temporary folder on the server.',
+            UPLOAD_ERR_CANT_WRITE => 'Failed to write file to disk — check server permissions.',
+            UPLOAD_ERR_EXTENSION  => 'A PHP extension stopped the upload.',
+        ];
+        $msg = $phpErrors[$file['error']] ?? "PHP upload error code {$file['error']}.";
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => $msg]);
+        return;
+    }
+
+    // ── Extension allow-list ──
+    $allowed = ['exe','msi','zip','rar','7z','iso','pdf','txt','doc','docx'];
+    $origName = $file['name'];
+    $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+    if (!in_array($ext, $allowed, true)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => "File type '.$ext' is not allowed."]);
+        return;
+    }
+
+    // ── Build a safe storage filename ──
+    $uploadDir = __DIR__ . '/../uploads/software/';
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+        file_put_contents($uploadDir . '.htaccess', "Options -Indexes\nDeny from all\n");
+    }
+
+    $safeBase  = preg_replace('/[^a-zA-Z0-9_\-]/', '_', pathinfo($origName, PATHINFO_FILENAME));
+    $storeName = uniqid($safeBase . '_', true) . '.' . $ext;
+    $destPath  = $uploadDir . $storeName;
+
+    if (!move_uploaded_file($file['tmp_name'], $destPath)) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Could not move uploaded file to storage. Check folder permissions.']);
+        return;
+    }
+
+    // ── Format human-readable size ──
+    $bytes = $file['size'];
+    if ($bytes >= 1073741824)      $sizeLabel = number_format($bytes / 1073741824, 2) . ' GB';
+    elseif ($bytes >= 1048576)     $sizeLabel = number_format($bytes / 1048576, 2)    . ' MB';
+    elseif ($bytes >= 1024)        $sizeLabel = number_format($bytes / 1024, 2)        . ' KB';
+    else                           $sizeLabel = $bytes . ' B';
+
+    // ── Insert record (no file_data — just the path) ──
+    try {
+        $stmt = $pdo->prepare("INSERT INTO software_uploads
+            (title, description, lab_room, filename, file_size, file_path, uploaded_by)
+            VALUES (:title, :description, :lab, :filename, :size, :path, :uploadedBy)");
+        $stmt->execute([
+            ':title'      => $title,
+            ':description'=> $description,
+            ':lab'        => $lab,
+            ':filename'   => $origName,
+            ':size'       => $sizeLabel,
+            ':path'       => $storeName,
+            ':uploadedBy' => $uploadedBy,
+        ]);
+
+        echo json_encode(['success' => true, 'message' => 'Software uploaded successfully.']);
+    } catch (PDOException $e) {
+        // Clean up the file we just moved if the DB insert fails
+        @unlink($destPath);
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    }
+}
+
+function deleteSoftware(PDO $pdo): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        return;
+    }
+
+    $data = json_decode(file_get_contents('php://input'), true);
+    $id = (int)($data['id'] ?? 0);
+
+    if ($id <= 0) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Invalid ID']);
+        return;
+    }
+
+    // Fetch the file path before deleting the record so we can clean up
+    $stmt = $pdo->prepare("SELECT file_path FROM software_uploads WHERE id = :id LIMIT 1");
+    $stmt->execute([':id' => $id]);
+    $row = $stmt->fetch();
+
+    $del = $pdo->prepare("DELETE FROM software_uploads WHERE id = :id");
+    $del->execute([':id' => $id]);
+
+    // Remove the physical file (best-effort; don't fail if already gone)
+    if ($row && $row['file_path'] !== '') {
+        $path = __DIR__ . '/../uploads/software/' . basename($row['file_path']);
+        if (is_file($path)) {
+            @unlink($path);
+        }
+    }
+
+    echo json_encode(['success' => true, 'message' => 'Software deleted successfully']);
+}
+
+// ── Auto-create reward_redemptions table ──
+try {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS reward_redemptions (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        item_name VARCHAR(150) NOT NULL,
+        item_cost INT NOT NULL,
+        status ENUM('pending','claimed','rejected') NOT NULL DEFAULT 'pending',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+        INDEX idx_user_id (user_id),
+        INDEX idx_status (status)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+} catch (PDOException $e) { /* already exists */ }
+
+function redeemReward(PDO $pdo): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        return;
+    }
+
+    $data = json_decode(file_get_contents('php://input'), true);
+    $idNumber  = trim((string)($data['id_number'] ?? ''));
+    $itemName  = trim((string)($data['item_name'] ?? ''));
+    $itemCost  = (int)($data['item_cost'] ?? 0);
+
+    if ($idNumber === '' || $itemName === '' || $itemCost <= 0) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Missing required fields.']);
+        return;
+    }
+
+    // Fetch student and check points
+    $stmt = $pdo->prepare("SELECT id, reward_points FROM users WHERE id_number = :id AND role = 'student' LIMIT 1");
+    $stmt->execute([':id' => $idNumber]);
+    $user = $stmt->fetch();
+
+    if (!$user) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => 'Student not found.']);
+        return;
+    }
+
+    if ((int)$user['reward_points'] < $itemCost) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => "Insufficient points. You have {$user['reward_points']} pts but need {$itemCost} pts."]);
+        return;
+    }
+
+    $pdo->beginTransaction();
+    try {
+        // Deduct points
+        $pdo->prepare("UPDATE users SET reward_points = reward_points - :cost WHERE id = :id")
+            ->execute([':cost' => $itemCost, ':id' => $user['id']]);
+
+        // Log deduction in reward_events
+        $pdo->prepare("INSERT INTO reward_events (user_id, source_type, source_id, points, description) VALUES (:uid, 'redemption', 0, :pts, :desc)")
+            ->execute([':uid' => $user['id'], ':pts' => -$itemCost, ':desc' => "Redeemed: {$itemName}"]);
+
+        // Create redemption record
+        $pdo->prepare("INSERT INTO reward_redemptions (user_id, item_name, item_cost) VALUES (:uid, :item, :cost)")
+            ->execute([':uid' => $user['id'], ':item' => $itemName, ':cost' => $itemCost]);
+
+        $pdo->commit();
+        echo json_encode(['success' => true, 'message' => 'Redemption submitted. Ready for pickup!']);
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Redemption failed: ' . $e->getMessage()]);
+    }
+}
+
+function getRedemptions(PDO $pdo): void
+{
+    $idNumber = trim($_GET['id_number'] ?? '');
+    if ($idNumber === '') {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'ID number required.']);
+        return;
+    }
+
+    $stmt = $pdo->prepare("SELECT rr.id, rr.item_name, rr.item_cost, rr.status, rr.created_at
+        FROM reward_redemptions rr
+        INNER JOIN users u ON u.id = rr.user_id
+        WHERE u.id_number = :id
+        ORDER BY rr.created_at DESC");
+    $stmt->execute([':id' => $idNumber]);
+
+    echo json_encode(['success' => true, 'redemptions' => $stmt->fetchAll()]);
+}
+
+function getAdminRedemptions(PDO $pdo): void
+{
+    $stmt = $pdo->query("SELECT rr.id, rr.item_name, rr.item_cost, rr.status, rr.created_at,
+        u.id_number, u.first_name, u.last_name, u.course, u.year_level
+        FROM reward_redemptions rr
+        INNER JOIN users u ON u.id = rr.user_id
+        ORDER BY rr.created_at DESC");
+
+    echo json_encode(['success' => true, 'redemptions' => $stmt->fetchAll()]);
+}
+
+function updateRedemption(PDO $pdo): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        return;
+    }
+
+    $data   = json_decode(file_get_contents('php://input'), true);
+    $id     = (int)($data['id'] ?? 0);
+    $status = trim((string)($data['status'] ?? ''));
+
+    if ($id <= 0 || !in_array($status, ['claimed', 'rejected'], true)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Invalid parameters.']);
+        return;
+    }
+
+    // If rejecting a pending redemption, refund the points
+    $pdo->beginTransaction();
+    try {
+        $stmt = $pdo->prepare("SELECT rr.user_id, rr.item_cost, rr.item_name, rr.status FROM reward_redemptions rr WHERE rr.id = :id LIMIT 1 FOR UPDATE");
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+
+        if (!$row) {
+            $pdo->rollBack();
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Redemption not found.']);
+            return;
+        }
+
+        if ($row['status'] !== 'pending') {
+            $pdo->rollBack();
+            echo json_encode(['success' => false, 'message' => 'Redemption already processed.']);
+            return;
+        }
+
+        // Refund points if rejecting
+        if ($status === 'rejected') {
+            $pdo->prepare("UPDATE users SET reward_points = reward_points + :cost WHERE id = :uid")
+                ->execute([':cost' => $row['item_cost'], ':uid' => $row['user_id']]);
+            $pdo->prepare("INSERT INTO reward_events (user_id, source_type, source_id, points, description) VALUES (:uid, 'refund', :rid, :pts, :desc)")
+                ->execute([':uid' => $row['user_id'], ':rid' => $id, ':pts' => $row['item_cost'], ':desc' => "Refund: {$row['item_name']} redemption rejected"]);
+        }
+
+        $pdo->prepare("UPDATE reward_redemptions SET status = :status WHERE id = :id")
+            ->execute([':status' => $status, ':id' => $id]);
+
+        $pdo->commit();
+        echo json_encode(['success' => true, 'message' => 'Redemption updated.']);
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Update failed: ' . $e->getMessage()]);
+    }
 }

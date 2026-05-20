@@ -1,282 +1,542 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<script>(function(){var t=localStorage.getItem('ccs_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})()</script>
+<html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - CCS Sit-in Monitoring System</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS Frameworks -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
     <style>
-        *, *::before, *::after { box-sizing: border-box; }
+        :root {
+            --primary-violet: #2b124c;
+            --accent-gold: #edb42f;
+            --light-bg: #f7f6fb;
+            --dark-bg: #1a1128;
+            --soft-violet: #f0eaf8;
+            --white: #ffffff;
+            --text-dark: #2b124c;
+            --text-muted: rgba(43, 18, 76, 0.6);
+            --card-radius: 22px;
+            --btn-radius: 999px;
+            --input-radius: 12px;
+            --shadow: 0 8px 28px rgba(43, 18, 76, 0.07);
+            --transition: all 0.3s ease;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
 
         body {
-            margin: 0; min-height: 100vh;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: linear-gradient(135deg, #0a1628 0%, #0d2137 40%, #0f2b46 100%);
-            color: #e0e6ed; overflow-x: hidden;
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Manrope', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            overflow-x: hidden;
         }
 
-        /* ── Glowing Orbs ── */
-        .orb-container { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-        .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.35; animation: orbFloat 18s ease-in-out infinite alternate; }
-        .orb-1 { width: 420px; height: 420px; background: #2196F3; top: -10%; left: -8%; animation-duration: 20s; }
-        .orb-2 { width: 350px; height: 350px; background: #7c3aed; bottom: -12%; right: -6%; animation-duration: 24s; animation-delay: -5s; }
-        .orb-3 { width: 280px; height: 280px; background: #06b6d4; top: 50%; left: 55%; animation-duration: 22s; animation-delay: -10s; }
-        @keyframes orbFloat {
-            0%   { transform: translate(0, 0) scale(1); }
-            33%  { transform: translate(60px, -40px) scale(1.1); }
-            66%  { transform: translate(-30px, 50px) scale(0.95); }
-            100% { transform: translate(20px, -20px) scale(1.05); }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Sora', sans-serif;
         }
 
-        /* ── Page Transitions ── */
-        .page-wrapper { position: relative; z-index: 1; animation: pageIn 0.6s cubic-bezier(.4,0,.2,1) both; }
-        @keyframes pageIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-        .page-exit { animation: pageOut 0.35s cubic-bezier(.4,0,.2,1) forwards; }
-        @keyframes pageOut { to { opacity: 0; transform: translateY(-18px) scale(0.98); } }
+        /* ── Page Transition ── */
+        .page-wrapper {
+            position: relative;
+            z-index: 1;
+            animation: pageIn 0.6s cubic-bezier(.4, 0, .2, 1) both;
+        }
 
-        /* ── Glassmorphism Navbar ── */
+        @keyframes pageIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-exit {
+            animation: pageOut 0.35s cubic-bezier(.4, 0, .2, 1) forwards;
+        }
+
+        @keyframes pageOut {
+            to { opacity: 0; transform: translateY(-15px); }
+        }
+
+        /* ── Navbar ── */
         .navbar {
-            background: rgba(26, 58, 107, 0.55);
-            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-            border-bottom: 1px solid rgba(255,255,255,0.08);
-        }
-        .navbar-brand { color: #fff !important; font-size: 1rem; font-weight: 600; }
-        .nav-link { color: rgba(255,255,255,0.85) !important; font-size: 0.95rem; transition: color .2s; }
-        .nav-link:hover, .nav-link.active { color: #fff !important; }
-        .dropdown-menu {
-            background: rgba(15, 30, 55, 0.9); backdrop-filter: blur(12px);
-            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
-        }
-        .dropdown-item { color: #cdd6e0; }
-        .dropdown-item:hover { background: rgba(33,150,243,0.2); color: #fff; }
-
-        /* ── Login Layout ── */
-        .login-section {
-            min-height: calc(100vh - 56px);
-            display: flex; align-items: center; justify-content: center; padding: 40px 20px;
-        }
-        .login-wrapper {
-            display: flex; align-items: center; justify-content: center;
-            max-width: 1000px; width: 100%; gap: 60px;
-        }
-        .logo-side { flex: 1; display: flex; align-items: center; justify-content: center; }
-        .logo-side img {
-            max-width: 340px; width: 100%; height: auto;
-            filter: drop-shadow(0 0 30px rgba(33,150,243,0.3));
-            animation: logoPulse 4s ease-in-out infinite;
-        }
-        @keyframes logoPulse {
-            0%, 100% { filter: drop-shadow(0 0 20px rgba(33,150,243,0.25)); }
-            50%      { filter: drop-shadow(0 0 40px rgba(33,150,243,0.5)); }
+            background-color: var(--primary-violet) !important;
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
         }
 
-        /* ── Glassmorphism Card ── */
-        .form-side {
-            flex: 1; max-width: 440px; width: 100%;
-            background: rgba(255, 255, 255, 0.06);
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px; padding: 40px 36px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            animation: cardReveal 0.8s ease-out 0.3s both;
+        .navbar-brand {
+            font-family: 'Sora', sans-serif;
+            font-weight: 800;
+            color: var(--white) !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
+
+        .navbar-brand .brand-logos {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .navbar-brand img { height: 38px; width: 38px; object-fit: contain; }
+        .navbar-brand .brand-divider {
+            width: 1px;
+            height: 28px;
+            background: rgba(255,255,255,0.25);
+            margin: 0 4px;
+        }
+        .navbar-brand .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+        .navbar-brand .brand-text span:first-child {
+            font-size: 0.82rem;
+            opacity: 0.65;
+            font-weight: 500;
+            font-family: 'Manrope', sans-serif;
+            letter-spacing: 0.01em;
+        }
+        .navbar-brand .brand-text span:last-child {
+            font-size: 1rem;
+            font-weight: 800;
+            font-family: 'Sora', sans-serif;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 600;
+            padding: 8px 20px !important;
+            border-radius: var(--btn-radius);
+        }
+
+        .nav-link.active {
+            background-color: var(--accent-gold);
+            color: var(--primary-violet) !important;
+        }
+
+        /* ── Login Layout (Split Panel) ── */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            padding-top: 65px;
+        }
+
+        .left-panel {
+            flex: 1.2;
+            background-color: var(--primary-violet);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 50px;
+            color: var(--white);
+            background-image: radial-gradient(circle at top left, rgba(237, 180, 47, 0.12), transparent),
+                              radial-gradient(circle at bottom right, rgba(237, 180, 47, 0.06), transparent);
+            overflow-y: auto;
+        }
+
+        .left-panel-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 36px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .panel-logos {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .panel-logo {
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 16px rgba(0,0,0,0.35));
+            flex-shrink: 0;
+        }
+
+        .panel-logo-divider {
+            width: 1px;
+            height: 52px;
+            background: rgba(255,255,255,0.2);
+        }
+
+        .panel-header-text h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin: 0 0 4px;
+            line-height: 1.2;
+            color: var(--white);
+        }
+
+        .panel-header-text p {
+            font-size: 0.8rem;
+            opacity: 0.6;
+            margin: 0;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .leaderboard-title {
+            font-size: 1rem;
+            font-weight: 800;
+            font-family: 'Sora', sans-serif;
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .lb-row {
+            display: grid;
+            grid-template-columns: 36px 1fr auto;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: var(--transition);
+            animation: lbRowIn 0.4s ease both;
+        }
+
+        .lb-row:hover {
+            background: rgba(255,255,255,0.09);
+            transform: translateX(4px);
+        }
+
+        .lb-row.rank-1 { background: rgba(237,180,47,0.14); border-color: rgba(237,180,47,0.3); }
+        .lb-row.rank-2 { background: rgba(192,192,192,0.1); border-color: rgba(192,192,192,0.2); }
+        .lb-row.rank-3 { background: rgba(205,127,50,0.1); border-color: rgba(205,127,50,0.2); }
+
+        @keyframes lbRowIn {
+            from { opacity: 0; transform: translateX(-12px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .lb-rank {
+            font-size: 1.3rem;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .lb-rank.num {
+            font-family: 'Sora', sans-serif;
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.45);
+        }
+
+        .lb-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lb-meta {
+            font-size: 0.75rem;
+            font-weight: 500;
+            opacity: 0.55;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lb-stats {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .lb-pts {
+            font-family: 'Sora', sans-serif;
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: var(--accent-gold);
+        }
+
+        .lb-hrs {
+            font-size: 0.72rem;
+            opacity: 0.5;
+            font-weight: 600;
+        }
+
+        .lb-empty {
+            text-align: center;
+            opacity: 0.4;
+            padding: 40px 0;
+            font-size: 0.9rem;
+        }
+
+        .lb-shimmer {
+            height: 62px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.04) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .right-panel {
+            flex: 1;
+            background-color: var(--light-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 50px 60px;
+            background-image: radial-gradient(circle at top right, rgba(43,18,76,0.04), transparent 60%);
+        }
+
+        .auth-card {
+            background: var(--white);
+            padding: 48px 44px;
+            border-radius: var(--card-radius);
+            box-shadow: 0 12px 48px rgba(43, 18, 76, 0.1);
+            width: 100%;
+            max-width: 460px;
+            animation: cardReveal 0.8s ease-out both;
+        }
+
         @keyframes cardReveal {
-            from { opacity: 0; transform: translateY(30px) scale(0.96); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .form-side h3 {
-            font-size: 1.6rem; font-weight: 700; margin-bottom: 4px;
-            background: linear-gradient(135deg, #fff, #93c5fd);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-        }
-        .form-side .subtitle { color: rgba(255,255,255,0.45); font-size: 0.9rem; margin-bottom: 28px; }
-
-        .form-side .form-label { font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-bottom: 4px; font-weight: 500; }
-        .form-side .form-control {
-            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
-            border-radius: 10px; padding: 12px 14px; font-size: 0.95rem;
-            color: #fff; transition: all 0.3s;
-        }
-        .form-side .form-control::placeholder { color: rgba(255,255,255,0.3); }
-        .form-side .form-control:focus {
-            background: rgba(255,255,255,0.1);
-            border-color: rgba(33,150,243,0.5);
-            box-shadow: 0 0 0 3px rgba(33,150,243,0.15);
-            color: #fff;
-        }
-        .form-side .form-control.is-invalid { border-color: rgba(220,38,38,0.6) !important; }
-        .form-side .form-control.is-valid { border-color: rgba(34,197,94,0.5) !important; }
-
-        /* Password toggle */
-        .input-group .btn-toggle-pw {
-            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
-            border-left: none; color: rgba(255,255,255,0.5); border-radius: 0 10px 10px 0;
-            transition: all 0.2s; padding: 0 14px;
-        }
-        .input-group .btn-toggle-pw:hover { color: #fff; background: rgba(255,255,255,0.12); }
-        .input-group .form-control { border-radius: 10px 0 0 10px; }
-
-        .form-options {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 24px; font-size: 0.88rem;
-        }
-        .form-options .form-check-label { color: rgba(255,255,255,0.6); }
-        .form-options .form-check-input {
-            background-color: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2);
-        }
-        .form-options .form-check-input:checked { background-color: #2196F3; border-color: #2196F3; }
-        .form-options a { color: #60a5fa; text-decoration: none; }
-        .form-options a:hover { text-decoration: underline; color: #93c5fd; }
-
-        .btn-login {
-            background: linear-gradient(135deg, #2196F3, #1976D2);
-            border: none; color: #fff; padding: 13px 48px; border-radius: 10px;
-            font-size: 1.05rem; font-weight: 600; cursor: pointer;
-            transition: all 0.3s; box-shadow: 0 4px 20px rgba(33,150,243,0.3);
-        }
-        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(33,150,243,0.45); color: #fff; }
-        .btn-login:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-        .btn-wrapper { text-align: center; }
-
-        .form-footer { text-align: center; margin-top: 22px; font-size: 0.93rem; color: rgba(255,255,255,0.5); }
-        .form-footer a { color: #60a5fa; text-decoration: none; font-weight: 600; }
-        .form-footer a:hover { text-decoration: underline; color: #93c5fd; }
-
-        .field-error { color: #f87171; font-size: 0.78rem; margin-top: 3px; min-height: 18px; }
-
-        /* ── Toast ── */
-        .toast-container-custom { position: fixed; top: 70px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
-        .toast-notif {
-            padding: 14px 22px; border-radius: 12px; color: #fff;
-            font-size: 0.92rem; font-weight: 500; min-width: 300px;
-            backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-            animation: toastIn 0.45s cubic-bezier(.21,1.02,.73,1) both;
-            display: flex; align-items: center; gap: 10px;
-        }
-        .toast-notif.success { background: rgba(22,163,74,0.85); }
-        .toast-notif.error   { background: rgba(220,38,38,0.85); }
-        .toast-notif.warning { background: rgba(234,179,8,0.85); color: #1a1a1a; }
-        .toast-notif .toast-icon { font-size: 1.2rem; }
-        @keyframes toastIn { from { opacity: 0; transform: translateX(40px) scale(0.9); } to { opacity: 1; transform: translateX(0) scale(1); } }
-        @keyframes toastOut { to { opacity: 0; transform: translateX(40px) scale(0.9); } }
-
-        @media (max-width: 768px) {
-            .login-wrapper { flex-direction: column; gap: 30px; }
-            .logo-side img { max-width: 220px; }
-            .form-side { max-width: 100%; padding: 30px 24px; }
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
         }
 
-        /* ── Light Theme ── */
-        [data-theme="light"] {
-            --bg-0: #f0f4f8;
-            --bg-1: #e2e8f0;
-            --bg-2: #cbd5e1;
-            --panel: rgba(255, 255, 255, 0.82);
-            --text: #1e293b;
+        .auth-card-header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(43,18,76,0.08);
         }
-        [data-theme="light"] body {
-            background:
-                radial-gradient(circle at top left, rgba(33, 150, 243, 0.08), transparent 32%),
-                radial-gradient(circle at bottom right, rgba(124, 58, 237, 0.06), transparent 30%),
-                linear-gradient(135deg, var(--bg-0) 0%, var(--bg-1) 42%, var(--bg-2) 100%);
-            color: var(--text);
-        }
-        [data-theme="light"] .orb { opacity: 0.08; }
-        [data-theme="light"] .navbar {
-            background: rgba(255, 255, 255, 0.82);
-            border-bottom: 1px solid rgba(0,0,0,0.08);
-        }
-        [data-theme="light"] .navbar-brand { color: #1e293b !important; }
-        [data-theme="light"] .nav-link { color: rgba(30,41,59,0.72) !important; }
-        [data-theme="light"] .nav-link:hover,
-        [data-theme="light"] .nav-link.active { color: #1e293b !important; }
-        [data-theme="light"] .dropdown-menu {
-            background: rgba(255, 255, 255, 0.96);
-            border: 1px solid rgba(0,0,0,0.1);
-            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
-        }
-        [data-theme="light"] .dropdown-item { color: #334155; }
-        [data-theme="light"] .dropdown-item:hover { background: rgba(33, 150, 243, 0.1); color: #1e293b; }
-        [data-theme="light"] .form-side {
-            background: var(--panel);
-            border: 1px solid rgba(0,0,0,0.1);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.06);
-        }
-        [data-theme="light"] .form-side h3 {
-            background: linear-gradient(135deg, #1e293b 0%, #334155 45%, #2563eb 100%);
-            -webkit-background-clip: text; background-clip: text;
-        }
-        [data-theme="light"] .form-side .subtitle,
-        [data-theme="light"] .form-side .form-label,
-        [data-theme="light"] .form-options .form-check-label,
-        [data-theme="light"] .form-footer { color: rgba(30,41,59,0.62); }
-        [data-theme="light"] .form-side .form-control,
-        [data-theme="light"] .input-group .btn-toggle-pw {
-            background: rgba(0,0,0,0.03);
-            border: 1px solid rgba(0,0,0,0.12);
-            color: #1e293b;
-        }
-        [data-theme="light"] .form-side .form-control::placeholder { color: rgba(30,41,59,0.38); }
-        [data-theme="light"] .form-side .form-control:focus {
-            border-color: rgba(37,99,235,0.5); background: #fff;
-            box-shadow: 0 0 0 3px rgba(37,99,235,0.12); color: #1e293b;
-        }
-        [data-theme="light"] .input-group .btn-toggle-pw { color: rgba(30,41,59,0.5); }
-        [data-theme="light"] .input-group .btn-toggle-pw:hover { color: #1e293b; background: rgba(0,0,0,0.06); }
-        [data-theme="light"] .toast-notif {
-            border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 8px 28px rgba(0,0,0,0.1);
-        }
-        [data-theme="light"] .logo-side img { filter: drop-shadow(0 0 30px rgba(33,150,243,0.15)); }
-
-        /* ── Theme Toggle ── */
-        .theme-toggle {
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.15);
-            color: #fbbf24;
-            border-radius: 10px;
-            width: 38px;
-            height: 38px;
+        .auth-card-header .welcome-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--soft-violet);
+            border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 1.6rem;
+            color: var(--primary-violet);
+        }
+        .auth-card h3 {
+            color: var(--primary-violet);
+            font-weight: 800;
+            margin-bottom: 6px;
+            font-size: 1.5rem;
+        }
+        .auth-card .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 0;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        /* ── Form Controls ── */
+        .form-label {
+            font-weight: 600;
+            color: var(--primary-violet);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            border-radius: var(--input-radius);
+            padding: 12px 16px;
+            border: 1.5px solid rgba(43, 18, 76, 0.1);
+            background-color: var(--soft-violet);
+            color: var(--primary-violet);
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            background-color: var(--white);
+            border-color: var(--primary-violet);
+            box-shadow: 0 0 0 4px rgba(43, 18, 76, 0.05);
+            outline: none;
+        }
+
+        .input-group-text {
+            background-color: var(--soft-violet);
+            border: 1.5px solid rgba(43, 18, 76, 0.1);
+            border-left: none;
+            border-radius: 0 var(--input-radius) var(--input-radius) 0;
+            color: var(--primary-violet);
             cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 1.1rem;
         }
-        .theme-toggle:hover { background: rgba(255,255,255,0.18); transform: scale(1.08); }
-        [data-theme="light"] .theme-toggle {
-            background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); color: #6366f1;
+
+        .input-group .form-control {
+            border-right: none;
+            border-radius: var(--input-radius) 0 0 var(--input-radius);
         }
-        [data-theme="light"] .theme-toggle:hover { background: rgba(0,0,0,0.08); }
+
+        /* ── Buttons ── */
+        .btn-login {
+            background-color: var(--accent-gold);
+            color: var(--primary-violet);
+            border: none;
+            border-radius: var(--btn-radius);
+            padding: 14px;
+            font-weight: 700;
+            font-family: 'Sora', sans-serif;
+            width: 100%;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(237, 180, 47, 0.3);
+            transition: var(--transition);
+        }
+
+        .btn-login:hover {
+            background-color: #dfa625;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(237, 180, 47, 0.4);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.7;
+            transform: none;
+        }
+
+        .auth-footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .auth-footer a {
+            color: var(--primary-violet);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .field-error {
+            color: #e74c3c;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 5px;
+            min-height: 18px;
+        }
+
+        /* ── Toast ── */
+        .toast-container-custom {
+            position: fixed;
+            top: 90px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toast-notif {
+            padding: 16px 24px;
+            border-radius: 15px;
+            color: var(--white);
+            font-size: 0.95rem;
+            font-weight: 600;
+            min-width: 320px;
+            background-color: var(--primary-violet);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            animation: toastIn 0.5s cubic-bezier(.21, 1.02, .73, 1) both;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toast-notif.success { border-left: 5px solid #2ecc71; }
+        .toast-notif.error { border-left: 5px solid #e74c3c; }
+        .toast-notif.warning { border-left: 5px solid var(--accent-gold); }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes toastOut {
+            to { opacity: 0; transform: translateX(50px); }
+        }
+
+        @media (max-width: 991px) {
+            .left-panel { display: none; }
+            .right-panel { padding: 30px; }
+        }
     </style>
 </head>
-<body>
-    <!-- Glowing Orbs -->
-    <div class="orb-container"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
 
+<body>
     <div class="page-wrapper">
         <!-- Navbar -->
         <nav class="navbar navbar-expand-lg navbar-dark">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="index.html"><i class="bi bi-mortarboard-fill me-2"></i>CCS Sit-in Monitoring</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+            <div class="container">
+                <a class="navbar-brand" href="index.html">
+                    <div class="brand-logos">
+                        <img src="assets/ucmn_logo.jpg" alt="UC Logo">
+                        <div class="brand-divider"></div>
+                        <img src="assets/ccs-logo.png" alt="CCS Logo">
+                    </div>
+                    <div class="brand-divider"></div>
+                    <div class="brand-text">
+                        <span>University of Cebu</span>
+                        <span>CCS Sit-In Monitoring System</span>
+                    </div>
+                </a>
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <i class="ri-menu-3-line text-white fs-2"></i>
+                </button>
                 <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav gap-2">
                         <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Community</a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="#">Announcements</a></li>
-                                <li><a class="dropdown-item" href="#">Events</a></li>
+                            <ul class="dropdown-menu border-0 shadow-lg p-2 rounded-4">
+                                <li><a class="dropdown-item rounded-3" href="#">Announcements</a></li>
+                                <li><a class="dropdown-item rounded-3" href="#">Events</a></li>
                             </ul>
                         </li>
                         <li class="nav-item"><a class="nav-link" href="#">About</a></li>
                         <li class="nav-item"><a class="nav-link active" href="login.html">Login</a></li>
                         <li class="nav-item"><a class="nav-link" href="register.html">Register</a></li>
-                        <li class="nav-item ms-lg-2 d-flex align-items-center"><button class="theme-toggle" id="themeToggle" title="Toggle theme"><i class="bi bi-sun-fill"></i></button></li>
                     </ul>
                 </div>
             </div>
@@ -284,50 +544,76 @@
 
         <div class="toast-container-custom" id="toastContainer"></div>
 
-        <!-- Login Section -->
-        <div class="login-section">
-            <div class="login-wrapper">
-                <div class="logo-side">
-                    <img src="assets/ccs-logo.png" alt="College of Computer Studies Logo">
+        <div class="auth-container">
+        <div class="left-panel">
+                <!-- Header -->
+                <div class="left-panel-header">
+                    <div class="panel-logos">
+                        <img src="assets/ucmn_logo.jpg" alt="UC Logo" class="panel-logo">
+                        <div class="panel-logo-divider"></div>
+                        <img src="assets/ccs-logo.png" alt="CCS Logo" class="panel-logo">
+                    </div>
+                    <div class="panel-header-text">
+                        <h2>University of Cebu</h2>
+                        <p>College of Computer Studies<br>Sit-in Monitoring System</p>
+                    </div>
                 </div>
-                <div class="form-side">
-                    <h3>Welcome Back</h3>
-                    <p class="subtitle">Sign in to your account</p>
+
+                <!-- Leaderboard -->
+                <div class="leaderboard-title">
+                    <i class="ri-trophy-line"></i> Top 3 Students
+                </div>
+                <div class="leaderboard-list" id="loginLeaderboard">
+                    <!-- shimmer placeholders (top 3 only) -->
+                    <div class="lb-shimmer"></div>
+                    <div class="lb-shimmer"></div>
+                    <div class="lb-shimmer"></div>
+                </div>
+            </div>
+            <div class="right-panel">
+                <div class="auth-card">
+                    <div class="auth-card-header">
+                        <div class="welcome-icon"><i class="ri-shield-user-line"></i></div>
+                        <h3>Welcome Back</h3>
+                        <p class="subtitle">Sign in to your CCS account</p>
+                    </div>
 
                     <form id="loginForm" novalidate>
                         <div class="mb-3">
-                            <label class="form-label" for="idNumber"><i class="bi bi-person-badge me-1"></i>ID Number</label>
-                            <input type="text" class="form-control" id="idNumber" placeholder="Enter a valid ID number" required>
+                            <label class="form-label" for="idNumber">
+                                <i class="ri-user-settings-line me-1"></i> ID Number
+                            </label>
+                            <input type="text" class="form-control" id="idNumber" placeholder="e.g. 21-1234" required>
                             <div class="field-error" id="err-idNumber"></div>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label" for="password"><i class="bi bi-lock me-1"></i>Password</label>
+                        <div class="mb-4">
+                            <label class="form-label" for="password">
+                                <i class="ri-lock-2-line me-1"></i> Password
+                            </label>
                             <div class="input-group">
-                                <input type="password" class="form-control" id="password" placeholder="Enter password" required>
-                                <button class="btn btn-toggle-pw" type="button" id="togglePassword" aria-label="Toggle password visibility">
-                                    <i class="bi bi-eye"></i>
-                                </button>
+                                <input type="password" class="form-control" id="password" placeholder="••••••••" required>
+                                <span class="input-group-text" id="togglePassword">
+                                    <i class="ri-eye-line" id="toggleIcon"></i>
+                                </span>
                             </div>
                             <div class="field-error" id="err-password"></div>
                         </div>
 
-                        <div class="form-options">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="rememberMe">
-                                <label class="form-check-label" for="rememberMe">Remember me</label>
+                                <label class="form-check-label text-muted small fw-600" for="rememberMe">Remember me</label>
                             </div>
-                            <a href="#" id="forgotPassword">Forgot password?</a>
+                            <a href="#" id="forgotPassword" class="small fw-700 text-decoration-none" style="color: var(--primary-violet)">Forgot?</a>
                         </div>
 
-                        <div class="btn-wrapper">
-                            <button type="submit" class="btn btn-login" id="loginBtn">
-                                <i class="bi bi-box-arrow-in-right me-1"></i> Login
-                            </button>
-                        </div>
+                        <button type="submit" class="btn btn-login" id="loginBtn">
+                            <i class="ri-login-box-line me-1"></i> Login
+                        </button>
                     </form>
 
-                    <div class="form-footer">
-                        Don't have an account? <a href="register.html" class="page-link-inline">Register</a>
+                    <div class="auth-footer">
+                        Don't have an account? <a href="register.html" class="page-link-inline">Register Now</a>
                     </div>
                 </div>
             </div>
@@ -351,10 +637,10 @@
         /* ── Toast ── */
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
-            const icons = { success: 'bi-check-circle-fill', error: 'bi-x-circle-fill', warning: 'bi-exclamation-triangle-fill' };
+            const icons = { success: 'ri-checkbox-circle-fill', error: 'ri-error-warning-fill', warning: 'ri-alert-fill' };
             const toast = document.createElement('div');
             toast.className = `toast-notif ${type}`;
-            toast.innerHTML = `<i class="bi ${icons[type] || icons.success} toast-icon"></i><span>${message}</span>`;
+            toast.innerHTML = `<i class="${icons[type] || icons.success} fs-4"></i><span>${message}</span>`;
             container.appendChild(toast);
             setTimeout(() => { toast.style.animation = 'toastOut 0.35s forwards'; setTimeout(() => toast.remove(), 350); }, 3500);
         }
@@ -362,15 +648,23 @@
         /* ── Toggle Password ── */
         document.getElementById('togglePassword').addEventListener('click', function () {
             const pw = document.getElementById('password');
-            const icon = this.querySelector('i');
-            if (pw.type === 'password') { pw.type = 'text'; icon.classList.replace('bi-eye', 'bi-eye-slash'); }
-            else { pw.type = 'password'; icon.classList.replace('bi-eye-slash', 'bi-eye'); }
+            const icon = document.getElementById('toggleIcon');
+            if (pw.type === 'password') {
+                pw.type = 'text';
+                icon.className = 'ri-eye-off-line';
+            } else {
+                pw.type = 'password';
+                icon.className = 'ri-eye-line';
+            }
         });
 
         /* ── Remember Me ── */
         window.addEventListener('DOMContentLoaded', function () {
             const savedId = localStorage.getItem('ccs_remember_id');
-            if (savedId) { document.getElementById('idNumber').value = savedId; document.getElementById('rememberMe').checked = true; }
+            if (savedId) {
+                document.getElementById('idNumber').value = savedId;
+                document.getElementById('rememberMe').checked = true;
+            }
         });
 
         /* ── Forgot Password ── */
@@ -383,13 +677,13 @@
         function setLoginError(fieldId, message) {
             const el = document.getElementById(fieldId);
             const errEl = document.getElementById('err-' + fieldId);
-            if (el) { el.classList.add('is-invalid'); el.classList.remove('is-valid'); }
+            if (el) el.classList.add('is-invalid');
             if (errEl) errEl.textContent = message;
         }
         function setLoginValid(fieldId) {
             const el = document.getElementById(fieldId);
             const errEl = document.getElementById('err-' + fieldId);
-            if (el) { el.classList.remove('is-invalid'); el.classList.add('is-valid'); }
+            if (el) el.classList.remove('is-invalid');
             if (errEl) errEl.textContent = '';
         }
 
@@ -448,7 +742,7 @@
                 showToast('Network error. Please try again.', 'error');
             } finally {
                 loginBtn.disabled = false;
-                loginBtn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Login';
+                loginBtn.innerHTML = '<i class="ri-login-box-line me-1"></i> Login';
             }
         });
 
@@ -463,23 +757,43 @@
             });
         });
 
-        /* ── Theme Toggle ── */
-        const themeToggle = document.getElementById('themeToggle');
-        function applyTheme(theme) {
-            document.documentElement.setAttribute('data-theme', theme);
-            localStorage.setItem('ccs_theme', theme);
-            if (themeToggle) {
-                const icon = themeToggle.querySelector('i');
-                icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+        /* ── Leaderboard ── */
+        async function loadLoginLeaderboard() {
+            const container = document.getElementById('loginLeaderboard');
+            try {
+                const res = await fetch(`${API_BASE}?action=admin_dashboard`);
+                const data = await res.json();
+                // Strictly limit to top 3 only
+                const leaderboard = (data.success && data.leaderboard) ? data.leaderboard.slice(0, 3) : [];
+
+                if (leaderboard.length === 0) {
+                    container.innerHTML = '<div class="lb-empty"><i class="ri-trophy-line" style="font-size:2rem; display:block; margin-bottom:8px;"></i>No leaderboard data yet.</div>';
+                    return;
+                }
+
+                const medals = ['🥇', '🥈', '🥉'];
+                const rankClass = ['rank-1', 'rank-2', 'rank-3'];
+
+                container.innerHTML = leaderboard.map((s, i) => `
+                    <div class="lb-row ${rankClass[i] || ''}" style="animation-delay: ${i * 0.06}s">
+                        <div class="lb-rank ${i > 2 ? 'num' : ''}">${medals[i] || (i + 1)}</div>
+                        <div>
+                            <div class="lb-name">${s.first_name} ${s.last_name}</div>
+                            <div class="lb-meta">${s.id_number} &bull; ${s.course} Yr${s.year_level}</div>
+                        </div>
+                        <div class="lb-stats">
+                            <div class="lb-pts">${s.reward_points} pts</div>
+                            <div class="lb-hrs">${s.total_hours} hrs</div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                container.innerHTML = '<div class="lb-empty">Could not load leaderboard.</div>';
             }
         }
-        if (themeToggle) {
-            themeToggle.addEventListener('click', function () {
-                const current = document.documentElement.getAttribute('data-theme') || 'dark';
-                applyTheme(current === 'dark' ? 'light' : 'dark');
-            });
-        }
-        applyTheme(localStorage.getItem('ccs_theme') || 'dark');
+
+        loadLoginLeaderboard();
     </script>
 </body>
+
 </html>

@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Dashboard - CCS Sit-in Monitoring System</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
     <style>
         *,
         *::before,
@@ -16,31 +16,34 @@
         }
 
         :root {
-            --bg-0: #081325;
-            --bg-1: #0a1d34;
-            --bg-2: #0f2b46;
-            --panel: rgba(255, 255, 255, 0.06);
-            --panel-strong: rgba(255, 255, 255, 0.08);
-            --border: rgba(255, 255, 255, 0.1);
-            --text: #e6edf7;
-            --muted: rgba(230, 237, 247, 0.62);
-            --accent: #2196f3;
-            --accent-2: #57c6ff;
-            --danger: #dc3545;
-            --success: #16a34a;
-            --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+            --primary-violet: #2b124c;
+            --accent-gold: #edb42f;
+            --light-bg: #f7f6fb;
+            --dark-bg: #1a1128;
+            --soft-violet: #f0eaf8;
+            --white: #ffffff;
+            --text-dark: #2b124c;
+            --text-muted: rgba(43, 18, 76, 0.6);
+            --card-radius: 22px;
+            --btn-radius: 999px;
+            --input-radius: 12px;
+            --shadow: 0 8px 28px rgba(43, 18, 76, 0.07);
+            --transition: all 0.3s ease;
         }
 
         body {
             margin: 0;
             min-height: 100vh;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background:
-                radial-gradient(circle at top left, rgba(33, 150, 243, 0.15), transparent 32%),
-                radial-gradient(circle at bottom right, rgba(124, 58, 237, 0.16), transparent 30%),
-                linear-gradient(135deg, var(--bg-0) 0%, var(--bg-1) 42%, var(--bg-2) 100%);
-            color: var(--text);
+            font-family: 'Manrope', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-dark);
             overflow-x: hidden;
+            transition: var(--transition);
+        }
+
+        [data-theme="dark"] body {
+            background-color: var(--dark-bg);
+            color: var(--white);
         }
 
         .orb-container {
@@ -55,14 +58,14 @@
             position: absolute;
             border-radius: 50%;
             filter: blur(80px);
-            opacity: 0.28;
+            opacity: 0.15;
             animation: orbFloat 18s ease-in-out infinite alternate;
         }
 
         .orb-1 {
             width: 400px;
             height: 400px;
-            background: #2196F3;
+            background: var(--accent-gold);
             top: -8%;
             left: -7%;
         }
@@ -70,39 +73,18 @@
         .orb-2 {
             width: 330px;
             height: 330px;
-            background: #7c3aed;
+            background: var(--primary-violet);
             bottom: -10%;
             right: -8%;
             animation-duration: 24s;
             animation-delay: -5s;
         }
 
-        .orb-3 {
-            width: 270px;
-            height: 270px;
-            background: #06b6d4;
-            top: 52%;
-            left: 58%;
-            animation-duration: 22s;
-            animation-delay: -10s;
-        }
-
         @keyframes orbFloat {
-            0% {
-                transform: translate(0, 0) scale(1);
-            }
-
-            33% {
-                transform: translate(60px, -35px) scale(1.08);
-            }
-
-            66% {
-                transform: translate(-30px, 45px) scale(0.96);
-            }
-
-            100% {
-                transform: translate(15px, -18px) scale(1.03);
-            }
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(60px, -35px) scale(1.08); }
+            66% { transform: translate(-30px, 45px) scale(0.96); }
+            100% { transform: translate(15px, -18px) scale(1.03); }
         }
 
         .page-wrapper {
@@ -112,76 +94,109 @@
         }
 
         @keyframes pageIn {
-            from {
-                opacity: 0;
-                transform: translateY(22px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(22px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .navbar {
-            position: relative;
+            background-color: var(--primary-violet) !important;
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
             z-index: 1050;
-            background: rgba(15, 34, 60, 0.72);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
 
         .navbar-brand {
-            color: #fff !important;
+            font-family: 'Sora', sans-serif;
+            font-weight: 800;
+            color: var(--white) !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            text-decoration: none;
+        }
+
+        .navbar-brand .brand-logos {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .navbar-brand img {
+            height: 38px;
+            width: 38px;
+            object-fit: contain;
+        }
+
+        .navbar-brand .brand-divider {
+            width: 1px;
+            height: 28px;
+            background: rgba(255,255,255,0.25);
+            margin: 0 4px;
+        }
+
+        .navbar-brand .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .navbar-brand .brand-text span:first-child {
+            font-size: 0.78rem;
+            opacity: 0.65;
+            font-weight: 500;
+        }
+
+        .navbar-brand .brand-text span:last-child {
             font-size: 1rem;
-            font-weight: 600;
-            letter-spacing: 0.2px;
+            font-weight: 800;
         }
 
         .nav-link {
             color: rgba(255, 255, 255, 0.8) !important;
-            font-size: 0.95rem;
-            transition: color .2s ease, opacity .2s ease;
+            font-weight: 600;
+            padding: 8px 18px !important;
+            border-radius: var(--btn-radius);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .nav-link:hover,
+        .nav-link:hover { color: var(--white) !important; }
+
         .nav-link.active {
-            color: #fff !important;
+            background-color: var(--accent-gold);
+            color: var(--primary-violet) !important;
         }
 
-        .dropdown-menu-dark {
-            background: rgba(10, 22, 42, 0.92);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 14px;
-            padding: 8px;
-            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
-            margin-top: 8px !important;
+        .dropdown-menu {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 10px;
+            background-color: var(--white);
+            margin-top: 10px !important;
         }
 
-        .dropdown-menu-dark .dropdown-item {
-            color: rgba(255, 255, 255, 0.82);
-            border-radius: 8px;
-            padding: 9px 14px;
-            font-size: 0.92rem;
-            transition: background 0.2s ease, color 0.2s ease;
+        .dropdown-item {
+            border-radius: 10px;
+            padding: 10px 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        .dropdown-menu-dark .dropdown-item:hover,
-        .dropdown-menu-dark .dropdown-item:focus {
-            background: rgba(33, 150, 243, 0.18);
-            color: #fff;
-        }
+        .dropdown-item i { color: var(--primary-violet); font-size: 1.1rem; }
 
-        .dropdown-menu-dark .dropdown-item i {
-            color: #8fd0ff;
-        }
-
-        .dropdown-menu-dark .dropdown-divider {
-            border-color: rgba(255, 255, 255, 0.08);
-            margin: 4px 0;
+        .dropdown-item:hover {
+            background-color: var(--soft-violet);
+            color: var(--primary-violet);
         }
 
         .dashboard-shell {
@@ -198,15 +213,8 @@
         }
 
         @keyframes panelIn {
-            from {
-                opacity: 0;
-                transform: translateY(14px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .hero-grid {
@@ -216,16 +224,25 @@
         }
 
         .glass-card {
-            background: var(--panel);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid var(--border);
-            border-radius: 18px;
+            background: var(--white);
+            border-radius: var(--card-radius);
             box-shadow: var(--shadow);
+            border: 1px solid rgba(43, 18, 76, 0.05);
+            padding: 28px;
+            height: 100%;
+            transition: var(--transition);
+        }
+
+        [data-theme="dark"] .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         }
 
         .hero-card {
-            padding: 28px;
+            background-color: var(--primary-violet);
+            color: var(--white);
+            background-image: radial-gradient(circle at top right, rgba(237, 180, 47, 0.15), transparent);
             min-height: 360px;
         }
 
@@ -235,11 +252,11 @@
             gap: 8px;
             padding: 8px 14px;
             border-radius: 999px;
-            background: rgba(33, 150, 243, 0.14);
-            border: 1px solid rgba(33, 150, 243, 0.25);
-            color: #d7ebff;
+            background: rgba(237, 180, 47, 0.14);
+            border: 1px solid rgba(237, 180, 47, 0.25);
+            color: var(--accent-gold);
             font-size: 0.85rem;
-            font-weight: 600;
+            font-weight: 700;
             margin-bottom: 18px;
         }
 
@@ -248,15 +265,12 @@
             line-height: 1.05;
             margin-bottom: 12px;
             font-weight: 800;
-            letter-spacing: -0.03em;
-            background: linear-gradient(135deg, #ffffff 0%, #b2d7ff 45%, #6fd3ff 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            font-family: 'Sora', sans-serif;
+            color: var(--white);
         }
 
         .hero-subtitle {
-            color: var(--muted);
+            color: rgba(255, 255, 255, 0.7);
             max-width: 62ch;
             margin-bottom: 24px;
             font-size: 1rem;
@@ -270,37 +284,46 @@
             margin-bottom: 24px;
         }
 
-        .btn-soft,
-        .btn-primary-gradient,
-        .btn-outline-soft {
-            border-radius: 12px;
-            font-weight: 600;
-            padding: 11px 18px;
-            transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+        .btn {
+            border-radius: var(--btn-radius);
+            padding: 11px 22px;
+            font-weight: 700;
+            font-family: 'Sora', sans-serif;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
         }
 
         .btn-primary-gradient {
+            background-color: var(--accent-gold);
+            color: var(--primary-violet);
             border: none;
-            color: #fff;
-            background: linear-gradient(135deg, #2196f3, #1976d2);
-            box-shadow: 0 8px 26px rgba(33, 150, 243, 0.28);
+            box-shadow: 0 4px 15px rgba(237, 180, 47, 0.2);
         }
 
         .btn-primary-gradient:hover {
+            background-color: #dfa625;
             transform: translateY(-2px);
-            color: #fff;
+            box-shadow: 0 6px 20px rgba(237, 180, 47, 0.3);
         }
 
         .btn-outline-soft {
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            color: var(--text);
-            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        [data-theme="light"] .btn-outline-soft {
+            border: 1.5px solid var(--primary-violet);
+            color: var(--primary-violet);
+            background: transparent;
         }
 
         .btn-outline-soft:hover {
             transform: translateY(-2px);
-            color: #fff;
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.1);
         }
 
         .stats-grid {
@@ -312,8 +335,8 @@
         .stat-box {
             padding: 18px 16px;
             border-radius: 16px;
-            background: rgba(255, 255, 255, 0.045);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .stat-number {
@@ -321,18 +344,18 @@
             font-weight: 800;
             line-height: 1;
             margin-bottom: 6px;
-            color: #8fd0ff;
+            color: var(--accent-gold);
         }
 
         .stat-label {
-            color: rgba(255, 255, 255, 0.58);
-            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.75rem;
             letter-spacing: 0.08em;
             text-transform: uppercase;
+            font-weight: 700;
         }
 
         .profile-summary-card {
-            padding: 24px;
             display: flex;
             flex-direction: column;
             gap: 18px;
@@ -340,580 +363,109 @@
         }
 
         .profile-photo {
-            width: 138px;
-            height: 138px;
+            width: 120px;
+            height: 120px;
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-            background: rgba(255, 255, 255, 0.06);
+            border: 3px solid var(--accent-gold);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
         }
 
         .profile-name {
             font-size: 1.35rem;
-            font-weight: 700;
-            margin-bottom: 4px;
+            font-weight: 800;
+            font-family: 'Sora', sans-serif;
+            color: var(--primary-violet);
         }
 
+        [data-theme="dark"] .profile-name { color: var(--white); }
+
         .profile-meta {
-            color: var(--muted);
-            font-size: 0.94rem;
-            line-height: 1.6;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
         }
 
         .content-grid {
             margin-top: 22px;
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
             gap: 22px;
-        }
-
-        .content-card {
-            padding: 22px;
-            min-height: 280px;
         }
 
         .section-title {
-            font-size: 1.05rem;
+            font-size: 1.1rem;
             font-weight: 700;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
             display: flex;
             align-items: center;
             gap: 10px;
+            font-family: 'Sora', sans-serif;
+            color: var(--primary-violet);
         }
 
-        .section-title i {
-            color: #8fd0ff;
-        }
+        [data-theme="dark"] .section-title { color: var(--white); }
 
-        .announcement-item,
-        .rules-list li {
-            color: rgba(255, 255, 255, 0.82);
-            font-size: 0.94rem;
-            line-height: 1.65;
-        }
-
-        .announcement-item+.announcement-item {
-            margin-top: 16px;
-        }
-
-        .announcement-empty {
-            color: var(--muted);
-            font-size: 0.92rem;
-            line-height: 1.7;
-        }
-
-        .feedback-item,
-        .feedback-empty {
-            color: rgba(255, 255, 255, 0.82);
-            font-size: 0.94rem;
-            line-height: 1.65;
-        }
-
-        .feedback-item+.feedback-item {
-            margin-top: 16px;
-        }
-
-        .feedback-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.8rem;
-            padding: 6px 10px;
-            border-radius: 999px;
-            color: #d7ebff;
-            background: rgba(87, 198, 255, 0.14);
-            border: 1px solid rgba(87, 198, 255, 0.2);
-            margin-bottom: 10px;
-        }
-
-        .announcement-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.8rem;
-            padding: 6px 10px;
-            border-radius: 999px;
-            color: #d7ebff;
-            background: rgba(33, 150, 243, 0.16);
-            border: 1px solid rgba(33, 150, 243, 0.2);
-            margin-bottom: 10px;
-        }
-
-        .scroll-pane {
-            max-height: 220px;
-            overflow: auto;
-            padding-right: 8px;
-        }
-
-        .form-shell {
-            display: grid;
-            grid-template-columns: 320px 1fr;
-            gap: 22px;
-            align-items: start;
-        }
-
-        .avatar-card {
-            padding: 24px;
-            text-align: center;
-        }
-
-        .avatar-frame {
-            width: 170px;
-            height: 170px;
-            margin: 0 auto 16px;
-            border-radius: 50%;
-            padding: 5px;
-            background: linear-gradient(135deg, rgba(33, 150, 243, 0.72), rgba(87, 198, 255, 0.2));
-        }
-
-        .avatar-frame img {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            background: rgba(255, 255, 255, 0.08);
-            border: 2px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .upload-actions {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 14px;
-        }
-
-        .small-note {
-            color: var(--muted);
-            font-size: 0.84rem;
-            line-height: 1.6;
-        }
-
-        .form-card {
-            padding: 24px;
-        }
+        .section-title i { color: var(--accent-gold); }
 
         .form-label {
-            color: rgba(255, 255, 255, 0.68);
-            font-size: 0.86rem;
-            margin-bottom: 6px;
-            font-weight: 500;
+            font-weight: 700;
+            color: var(--primary-violet);
+            font-size: 0.85rem;
+            margin-bottom: 8px;
         }
 
-        .form-control,
-        .form-select {
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 12px;
-            color: #fff;
-            padding: 11px 14px;
+        [data-theme="dark"] .form-label { color: rgba(255, 255, 255, 0.7); }
+
+        .form-control, .form-select {
+            border-radius: var(--input-radius);
+            padding: 12px 16px;
+            border: 1.5px solid rgba(43, 18, 76, 0.1);
+            background-color: var(--soft-violet);
+            color: var(--primary-violet);
+            font-weight: 600;
+            transition: var(--transition);
         }
 
-        .form-control::placeholder {
-            color: rgba(255, 255, 255, 0.34);
+        [data-theme="dark"] .form-control, [data-theme="dark"] .form-select {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--white);
         }
 
-        .form-control:focus,
-        .form-select:focus {
-            border-color: rgba(33, 150, 243, 0.5);
-            background: rgba(255, 255, 255, 0.1);
-            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.14);
-            color: #fff;
+        .form-control:focus, .form-select:focus {
+            background-color: var(--white);
+            border-color: var(--primary-violet);
+            box-shadow: 0 0 0 4px rgba(43, 18, 76, 0.05);
+            outline: none;
         }
 
-        .form-select option {
-            background: #10263d;
-            color: #fff;
-        }
-
-        .preview-row {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-            margin-bottom: 18px;
-        }
-
-        .preview-thumb {
-            width: 64px;
-            height: 64px;
-            border-radius: 14px;
-            object-fit: cover;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background: rgba(255, 255, 255, 0.06);
-        }
-
-        .field-hint {
-            color: var(--muted);
-            font-size: 0.82rem;
-            margin-top: 4px;
-        }
-
-        .history-card,
-        .reservation-card {
-            padding: 22px;
-        }
-
-        .table-dark-surface {
-            --bs-table-bg: transparent;
-            --bs-table-color: rgba(255, 255, 255, 0.86);
-            --bs-table-border-color: rgba(255, 255, 255, 0.08);
-            margin-bottom: 0;
-        }
-
-        .table-dark-surface thead th {
-            color: #cfe8ff;
+        /* ── Tables ── */
+        .table-responsive { border-radius: 18px; overflow: hidden; border: 1px solid rgba(43, 18, 76, 0.1); }
+        .table { margin-bottom: 0; }
+        .table thead th {
+            background-color: var(--primary-violet);
+            color: var(--white);
+            font-family: 'Sora', sans-serif;
+            font-weight: 600;
+            padding: 15px 20px;
+            border: none;
             font-size: 0.8rem;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
         }
 
-        .toast-container-custom {
-            position: fixed;
-            top: 70px;
-            right: 18px;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .toast-notif {
-            padding: 13px 18px;
-            border-radius: 12px;
-            color: #fff;
-            font-size: 0.92rem;
-            font-weight: 500;
-            min-width: 280px;
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
-            animation: toastIn 0.45s cubic-bezier(.21, 1.02, .73, 1) both;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .toast-notif.success {
-            background: rgba(22, 163, 74, 0.86);
-        }
-
-        .toast-notif.error {
-            background: rgba(220, 38, 38, 0.86);
-        }
-
-        .toast-notif.warning {
-            background: rgba(234, 179, 8, 0.88);
-            color: #1a1a1a;
-        }
-
-        .toast-notif .toast-icon {
-            font-size: 1.15rem;
-        }
-
-        @keyframes toastIn {
-            from {
-                opacity: 0;
-                transform: translateX(36px) scale(0.96);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateX(0) scale(1);
-            }
-        }
-
-        @keyframes toastOut {
-            to {
-                opacity: 0;
-                transform: translateX(36px) scale(0.96);
-            }
-        }
-
-        .camera-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 10000;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            background: rgba(3, 8, 16, 0.72);
-            backdrop-filter: blur(10px);
-        }
-
-        .camera-overlay.active {
-            display: flex;
-        }
-
-        .camera-card {
-            width: min(920px, 100%);
-            background: rgba(10, 20, 34, 0.95);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 20px;
-            box-shadow: var(--shadow);
-            padding: 20px;
-        }
-
-        .camera-preview {
-            width: 100%;
-            max-height: 60vh;
-            border-radius: 16px;
-            background: #000;
-            object-fit: cover;
-        }
-
-        @media (max-width: 992px) {
-
-            .hero-grid,
-            .content-grid,
-            .form-shell {
-                grid-template-columns: 1fr;
-            }
-
-            .stats-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 576px) {
-            .dashboard-shell {
-                padding: 20px 14px 40px;
-            }
-
-            .hero-card,
-            .profile-summary-card,
-            .content-card,
-            .form-card,
-            .avatar-card,
-            .history-card,
-            .reservation-card {
-                padding: 18px;
-            }
-
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .hero-actions .btn,
-            .upload-actions .btn,
-            .hero-actions .dropdown .btn {
-                width: 100%;
-            }
-
-            .toast-notif {
-                min-width: 0;
-                width: calc(100vw - 36px);
-            }
-        }
-
-        /* ── Light Theme ── */
-        [data-theme="light"] {
-            --bg-0: #f0f4f8;
-            --bg-1: #e2e8f0;
-            --bg-2: #cbd5e1;
-            --panel: rgba(255, 255, 255, 0.82);
-            --panel-strong: rgba(255, 255, 255, 0.92);
-            --border: rgba(0, 0, 0, 0.1);
-            --text: #1e293b;
-            --muted: rgba(30, 41, 59, 0.62);
-            --accent: #2563eb;
-            --accent-2: #3b82f6;
-            --shadow: 0 18px 50px rgba(0, 0, 0, 0.08);
-        }
-
-        [data-theme="light"] body {
-            background:
-                radial-gradient(circle at top left, rgba(33, 150, 243, 0.08), transparent 32%),
-                radial-gradient(circle at bottom right, rgba(124, 58, 237, 0.06), transparent 30%),
-                linear-gradient(135deg, var(--bg-0) 0%, var(--bg-1) 42%, var(--bg-2) 100%);
-            color: var(--text);
-        }
-
-        [data-theme="light"] .orb {
-            opacity: 0.08;
-        }
-
-        [data-theme="light"] .navbar {
-            background: rgba(255, 255, 255, 0.82);
-            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-        }
-
-        [data-theme="light"] .navbar-brand {
-            color: #1e293b !important;
-        }
-
-        [data-theme="light"] .nav-link {
-            color: rgba(30, 41, 59, 0.72) !important;
-        }
-
-        [data-theme="light"] .nav-link:hover,
-        [data-theme="light"] .nav-link.active {
-            color: #1e293b !important;
-        }
-
-        [data-theme="light"] .dropdown-menu-dark {
-            background: rgba(255, 255, 255, 0.96);
-            border: 1px solid rgba(0, 0, 0, 0.1);
-            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
-        }
-
-        [data-theme="light"] .dropdown-menu-dark .dropdown-item {
-            color: #334155;
-        }
-
-        [data-theme="light"] .dropdown-menu-dark .dropdown-item:hover,
-        [data-theme="light"] .dropdown-menu-dark .dropdown-item:focus {
-            background: rgba(33, 150, 243, 0.1);
-            color: #1e293b;
-        }
-
-        [data-theme="light"] .dropdown-menu-dark .dropdown-item i {
-            color: #2563eb;
-        }
-
-        [data-theme="light"] .dropdown-menu-dark .dropdown-divider {
-            border-color: rgba(0, 0, 0, 0.08);
-        }
-
-        [data-theme="light"] .glass-card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
-        }
-
-        [data-theme="light"] .hero-title {
-            background: linear-gradient(135deg, #1e293b 0%, #334155 45%, #2563eb 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-        }
-
-        [data-theme="light"] .hero-badge {
-            background: rgba(37, 99, 235, 0.1);
-            border: 1px solid rgba(37, 99, 235, 0.2);
-            color: #1e40af;
-        }
-
-        [data-theme="light"] .stat-box {
-            background: rgba(0, 0, 0, 0.03);
-            border: 1px solid rgba(0, 0, 0, 0.06);
-        }
-
-        [data-theme="light"] .stat-number {
-            color: #2563eb;
-        }
-
-        [data-theme="light"] .stat-label {
-            color: rgba(30, 41, 59, 0.58);
-        }
-
-        [data-theme="light"] .section-title i {
-            color: #2563eb;
-        }
-
-        [data-theme="light"] .form-control,
-        [data-theme="light"] .form-select {
-            background: rgba(0, 0, 0, 0.03);
-            border: 1px solid rgba(0, 0, 0, 0.12);
-            color: #1e293b;
-        }
-
-        [data-theme="light"] .form-control::placeholder {
-            color: rgba(30, 41, 59, 0.38);
-        }
-
-        [data-theme="light"] .form-control:focus,
-        [data-theme="light"] .form-select:focus {
-            border-color: rgba(37, 99, 235, 0.5);
-            background: #fff;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-            color: #1e293b;
-        }
-
-        [data-theme="light"] .form-select option {
-            background: #fff;
-            color: #1e293b;
-        }
-
-        [data-theme="light"] .btn-outline-soft {
-            border: 1px solid rgba(0, 0, 0, 0.12);
-            color: #334155;
-            background: rgba(0, 0, 0, 0.02);
-        }
-
-        [data-theme="light"] .btn-outline-soft:hover {
-            color: #1e293b;
-            background: rgba(0, 0, 0, 0.06);
-        }
-
-        [data-theme="light"] .table-dark-surface {
-            --bs-table-color: #334155;
-            --bs-table-border-color: rgba(0, 0, 0, 0.08);
-        }
-
-        [data-theme="light"] .table-dark-surface thead th {
-            color: #1e40af;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.12);
-        }
-
-        [data-theme="light"] .toast-notif {
-            border: 1px solid rgba(0, 0, 0, 0.08);
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
-        }
-
-        [data-theme="light"] .profile-photo {
-            border: 3px solid rgba(0, 0, 0, 0.1);
-        }
-
-        [data-theme="light"] .profile-meta,
-        [data-theme="light"] .hero-subtitle,
-        [data-theme="light"] .small-note,
-        [data-theme="light"] .field-hint,
-        [data-theme="light"] .form-label,
-        [data-theme="light"] .empty-note {
-            color: rgba(30, 41, 59, 0.62);
-        }
-
-        [data-theme="light"] .announcement-chip,
-        [data-theme="light"] .feedback-chip {
-            background: rgba(37, 99, 235, 0.08);
-            border: 1px solid rgba(37, 99, 235, 0.15);
-            color: #1e40af;
-        }
-
-        [data-theme="light"] .announcement-item,
-        [data-theme="light"] .rules-list li,
-        [data-theme="light"] .feedback-item {
-            color: #334155;
-        }
-
-        [data-theme="light"] .camera-overlay {
-            background: rgba(255, 255, 255, 0.72);
-        }
-
-        [data-theme="light"] .camera-card {
-            background: rgba(255, 255, 255, 0.96);
-            border: 1px solid rgba(0, 0, 0, 0.1);
-        }
-
-        [data-theme="light"] .avatar-frame {
-            background: linear-gradient(135deg, rgba(37, 99, 235, 0.6), rgba(59, 130, 246, 0.2));
-        }
-
-        [data-theme="light"] .text-white-50 {
-            color: rgba(30, 41, 59, 0.5) !important;
-        }
-
-        [data-theme="light"] .badge.text-bg-secondary {
-            background-color: #94a3b8 !important;
-        }
+        .table tbody td { padding: 15px 20px; vertical-align: middle; border-bottom: 1px solid var(--soft-violet); font-weight: 500; }
+        .table-striped tbody tr:nth-of-type(odd) { background-color: var(--soft-violet); }
+        [data-theme="dark"] .table-striped tbody tr:nth-of-type(odd) { background-color: rgba(255, 255, 255, 0.02); }
 
         /* ── Theme Toggle ── */
         .theme-toggle {
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.15);
-            color: #fbbf24;
+            color: var(--accent-gold);
             border-radius: 10px;
             width: 38px;
             height: 38px;
@@ -922,163 +474,58 @@
             justify-content: center;
             cursor: pointer;
             transition: all 0.3s ease;
-            font-size: 1.1rem;
         }
 
-        .theme-toggle:hover {
-            background: rgba(255, 255, 255, 0.18);
-            transform: scale(1.08);
-        }
-
-        [data-theme="light"] .theme-toggle {
-            background: rgba(0, 0, 0, 0.05);
-            border: 1px solid rgba(0, 0, 0, 0.1);
-            color: #6366f1;
-        }
-
-        [data-theme="light"] .theme-toggle:hover {
-            background: rgba(0, 0, 0, 0.08);
-        }
+        .theme-toggle:hover { transform: scale(1.1); background: rgba(255, 255, 255, 0.2); }
 
         /* ── PC Grid ── */
-        .pc-grid-wrapper {
-            margin-top: 8px;
-        }
-
-        .pc-grid-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 16px;
-            align-items: center;
-            margin-bottom: 12px;
-            font-size: 0.85rem;
-        }
-
-        .pc-grid-legend .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .legend-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 4px;
-        }
-
-        .legend-dot.available {
-            background: rgba(34, 197, 94, 0.6);
-            border: 1px solid rgba(34, 197, 94, 0.8);
-        }
-
-        .legend-dot.occupied {
-            background: rgba(239, 68, 68, 0.6);
-            border: 1px solid rgba(239, 68, 68, 0.8);
-        }
-
-        .legend-dot.selected {
-            background: rgba(59, 130, 246, 0.8);
-            border: 1px solid rgba(59, 130, 246, 1);
-        }
-
-        .pc-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-            gap: 8px;
-        }
-
+        .pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; }
         .pc-box {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2px;
-            padding: 10px 4px;
-            border-radius: 12px;
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.04);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            font-size: 0.82rem;
-            font-weight: 600;
-            user-select: none;
+            padding: 10px 4px; border-radius: 12px; border: 2px solid #6ee7b7;
+            background: #d1fae5; cursor: pointer; transition: var(--transition);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
         }
+        [data-theme="dark"] .pc-box { background: rgba(110,231,183,0.13); border-color: #34d399; }
+        .pc-box i { font-size: 1.2rem; color: #065f46; }
+        [data-theme="dark"] .pc-box i { color: #6ee7b7; }
+        .pc-box .pc-num { font-size: 0.75rem; font-weight: 800; color: #065f46; }
+        [data-theme="dark"] .pc-box .pc-num { color: #a7f3d0; }
+        .pc-box .pc-label { font-size: 0.6rem; font-weight: 700; color: #059669; }
+        [data-theme="dark"] .pc-box .pc-label { color: #6ee7b7; }
 
-        .pc-box i {
-            font-size: 1.2rem;
-            color: rgba(34, 197, 94, 0.7);
-        }
+        .pc-box.occupied { cursor: not-allowed; background: #fee2e2 !important; border-color: #fca5a5 !important; }
+        .pc-box.occupied i { color: #b91c1c !important; }
+        .pc-box.occupied .pc-num { color: #b91c1c !important; }
+        .pc-box.occupied .pc-label { color: #ef4444 !important; }
 
-        .pc-box:hover:not(.occupied) {
-            background: rgba(34, 197, 94, 0.12);
-            border-color: rgba(34, 197, 94, 0.4);
-            transform: translateY(-2px);
-        }
+        .pc-box.maintenance { cursor: not-allowed; background: #fefce8 !important; border-color: #fde047 !important; }
+        [data-theme="dark"] .pc-box.maintenance { background: rgba(253,224,71,0.12) !important; border-color: #facc15 !important; }
+        .pc-box.maintenance i { color: #92400e !important; }
+        [data-theme="dark"] .pc-box.maintenance i { color: #fde047 !important; }
+        .pc-box.maintenance .pc-num { color: #92400e !important; }
+        [data-theme="dark"] .pc-box.maintenance .pc-num { color: #fde047 !important; }
+        .pc-box.maintenance .pc-label { color: #b45309 !important; }
 
-        .pc-box.occupied {
-            background: rgba(239, 68, 68, 0.12);
-            border-color: rgba(239, 68, 68, 0.35);
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
+        .pc-box.out_of_order { cursor: not-allowed; background: #fef2f2 !important; border-color: #fca5a5 !important; opacity: 0.85; }
+        [data-theme="dark"] .pc-box.out_of_order { background: rgba(248,113,113,0.1) !important; border-color: #f87171 !important; }
+        .pc-box.out_of_order i { color: #991b1b !important; }
+        [data-theme="dark"] .pc-box.out_of_order i { color: #f87171 !important; }
+        .pc-box.out_of_order .pc-num { color: #991b1b !important; }
+        [data-theme="dark"] .pc-box.out_of_order .pc-num { color: #f87171 !important; }
+        .pc-box.out_of_order .pc-label { color: #dc2626 !important; }
 
-        .pc-box.occupied i {
-            color: rgba(239, 68, 68, 0.8);
-        }
+        .pc-box.selected { border-color: var(--accent-gold) !important; background: #fffbeb !important; box-shadow: 0 0 0 3px rgba(237,180,47,0.35); }
+        .pc-box.selected i { color: var(--primary-violet) !important; }
+        .pc-box.selected .pc-num { color: var(--primary-violet) !important; }
 
-        .pc-box.selected {
-            background: rgba(59, 130, 246, 0.18);
-            border-color: rgba(59, 130, 246, 0.6);
-            box-shadow: 0 0 14px rgba(59, 130, 246, 0.25);
-        }
+        .pc-legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+        .pc-legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 600; }
+        .pc-legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
 
-        .pc-box.selected i {
-            color: rgba(59, 130, 246, 1);
-        }
 
-        .pc-selected-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 14px;
-            border-radius: 10px;
-            font-size: 0.88rem;
-            font-weight: 600;
-            background: rgba(59, 130, 246, 0.12);
-            border: 1px solid rgba(59, 130, 246, 0.25);
-            color: #93c5fd;
-        }
-
-        [data-theme="light"] .pc-box {
-            border: 2px solid rgba(0, 0, 0, 0.08);
-            background: rgba(0, 0, 0, 0.02);
-            color: #334155;
-        }
-
-        [data-theme="light"] .pc-box:hover:not(.occupied) {
-            background: rgba(34, 197, 94, 0.08);
-            border-color: rgba(34, 197, 94, 0.35);
-        }
-
-        [data-theme="light"] .pc-box.occupied {
-            background: rgba(239, 68, 68, 0.08);
-            border-color: rgba(239, 68, 68, 0.3);
-        }
-
-        [data-theme="light"] .pc-box.selected {
-            background: rgba(59, 130, 246, 0.1);
-            border-color: rgba(59, 130, 246, 0.5);
-            box-shadow: 0 0 14px rgba(59, 130, 246, 0.12);
-        }
-
-        [data-theme="light"] .pc-selected-label {
-            background: rgba(37, 99, 235, 0.08);
-            border: 1px solid rgba(37, 99, 235, 0.2);
-            color: #1e40af;
-        }
-
-        [data-theme="light"] .pc-grid-legend {
-            color: #475569;
+        @media (max-width: 992px) {
+            .hero-grid, .content-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
     </style>
 </head>
@@ -1087,62 +534,55 @@
     <div class="orb-container">
         <div class="orb orb-1"></div>
         <div class="orb orb-2"></div>
-        <div class="orb orb-3"></div>
     </div>
 
     <div class="page-wrapper">
+        <!-- Navbar -->
         <nav class="navbar navbar-expand-lg navbar-dark">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="dashboard.html"><i class="bi bi-mortarboard-fill me-2"></i>CCS Sit-in
-                    Monitoring</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                    <span class="navbar-toggler-icon"></span>
+            <div class="container-fluid px-4">
+                <a class="navbar-brand" href="index.html">
+                    <div class="brand-logos">
+                        <img src="assets/ucmn_logo.jpg" alt="UC Logo">
+                        <div class="brand-divider"></div>
+                        <img src="assets/ccs-logo.png" alt="CCS Logo">
+                    </div>
+                    <div class="brand-divider"></div>
+                    <div class="brand-text">
+                        <span>University of Cebu</span>
+                        <span>CCS Sit-In Monitoring System</span>
+                    </div>
+                </a>
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <i class="ri-menu-3-line text-white fs-2"></i>
                 </button>
                 <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-                    <ul class="navbar-nav align-items-lg-center gap-lg-1">
-                        <li class="nav-item"><a class="nav-link active" href="#" data-section="home"><i
-                                    class="bi bi-house me-1"></i>Home</a></li>
-
+                    <ul class="navbar-nav gap-2 align-items-center">
+                        <li class="nav-item"><a class="nav-link active" href="#" data-section="home"><i class="ri-home-4-line"></i> Home</a></li>
+                        
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                                aria-expanded="false"><i class="bi bi-person-circle me-1"></i>My Account</a>
-                            <ul class="dropdown-menu dropdown-menu-dark">
-                                <li><a class="dropdown-item" href="#" data-section="edit-profile"><i
-                                            class="bi bi-pencil-square me-2"></i>Edit Profile</a></li>
-                                <li><a class="dropdown-item" href="#" data-section="history"><i
-                                            class="bi bi-clock-history me-2"></i>History</a></li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <li><a class="dropdown-item" href="#" data-section="rewards"><i
-                                            class="bi bi-trophy me-2"></i>Rewards</a></li>
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"><i class="ri-user-settings-line"></i> My Account</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" data-section="edit-profile"><i class="ri-user-6-line"></i> Edit Profile</a></li>
+                                <li><a class="dropdown-item" href="#" data-section="history"><i class="ri-time-line"></i> History</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" data-section="rewards"><i class="ri-trophy-line"></i> Rewards</a></li>
                             </ul>
                         </li>
 
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                                aria-expanded="false"><i class="bi bi-journal-bookmark me-1"></i>Lab</a>
-                            <ul class="dropdown-menu dropdown-menu-dark">
-                                <li><a class="dropdown-item" href="#" data-section="reservation"><i
-                                            class="bi bi-journal-bookmark me-2"></i>Reservation</a></li>
-                                <li><a class="dropdown-item" href="#" data-section="reservation-status"><i
-                                            class="bi bi-inbox me-2"></i>Reservation Status</a></li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <li><a class="dropdown-item" href="#" data-section="software"><i
-                                            class="bi bi-box-seam me-2"></i>Software Availability</a></li>
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"><i class="ri-calendar-event-line"></i> Lab</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" data-section="reservation"><i class="ri-add-circle-line"></i> Reservation</a></li>
+                                <li><a class="dropdown-item" href="#" data-section="reservation-status"><i class="ri-list-check"></i> Reservation Status</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" data-section="software"><i class="ri-macbook-line"></i> Software Availability</a></li>
                             </ul>
                         </li>
 
-                        <li class="nav-item"><a class="nav-link" href="#" data-section="notifications"><i
-                                    class="bi bi-bell me-1"></i>Notifications</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#" data-section="feedback"><i
-                                    class="bi bi-chat-left-text me-1"></i>Feedback</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#" id="logoutLink"><i
-                                    class="bi bi-box-arrow-right me-1"></i>Logout</a></li>
-                        <li class="nav-item ms-lg-2"><button class="theme-toggle" id="themeToggle"
-                                title="Toggle theme"><i class="bi bi-sun-fill"></i></button></li>
+                        <li class="nav-item"><a class="nav-link" href="#" data-section="notifications"><i class="ri-notification-3-line"></i> Notifications</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" data-section="feedback"><i class="ri-chat-voice-line"></i> Feedback</a></li>
+                        <li class="nav-item ms-lg-2"><button class="theme-toggle" id="themeToggle" title="Toggle theme"><i class="ri-sun-line"></i></button></li>
+                        <li class="nav-item"><a class="nav-link text-danger" href="#" id="logoutLink"><i class="ri-logout-box-line"></i> Logout</a></li>
                     </ul>
                 </div>
             </div>
@@ -1154,18 +594,14 @@
             <section class="section-panel active" data-panel="home">
                 <div class="hero-grid">
                     <div class="glass-card hero-card">
-                        <div class="hero-badge"><i class="bi bi-stars"></i> Student Dashboard</div>
+                        <div class="hero-badge"><i class="ri-magic-line"></i> Student Dashboard</div>
                         <h1 class="hero-title" id="homeTitle">Welcome back!</h1>
-                        <p class="hero-subtitle" id="homeSubtitle">Manage your profile, review announcements, and
-                            prepare your next lab reservation from a single student dashboard.</p>
+                        <p class="hero-subtitle" id="homeSubtitle">Manage your profile, review announcements, and prepare your next lab reservation from a single student dashboard.</p>
 
                         <div class="hero-actions">
-                            <button class="btn btn-primary-gradient" data-section-jump="edit-profile"><i
-                                    class="bi bi-pencil-square me-1"></i>Edit Profile</button>
-                            <button class="btn btn-outline-soft" data-section-jump="reservation"><i
-                                    class="bi bi-calendar2-check me-1"></i>Reserve Lab</button>
-                            <button class="btn btn-outline-soft" data-section-jump="history"><i
-                                    class="bi bi-clock-history me-1"></i>View History</button>
+                            <button class="btn btn-primary-gradient" data-section-jump="edit-profile"><i class="ri-edit-2-line me-1"></i>Edit Profile</button>
+                            <button class="btn btn-outline-soft" data-section-jump="reservation"><i class="ri-calendar-check-line me-1"></i>Reserve Lab</button>
+                            <button class="btn btn-outline-soft" data-section-jump="history"><i class="ri-history-line me-1"></i>View History</button>
                         </div>
 
                         <div class="stats-grid">
@@ -1190,20 +626,18 @@
 
                     <div class="glass-card profile-summary-card">
                         <div class="d-flex align-items-center gap-3">
-                            <img src="assets/ccs-logo.png" alt="Student Profile Photo" class="profile-photo"
-                                id="summaryPhoto">
+                            <img src="assets/ccs-logo.png" alt="Student Profile Photo" class="profile-photo" id="summaryPhoto">
                             <div>
                                 <div class="profile-name" id="summaryName">Student Name</div>
                                 <div class="profile-meta" id="summaryMeta">ID Number</div>
                                 <div class="profile-meta" id="summaryCourse">Course</div>
                             </div>
                         </div>
-                        <div class="glass-card p-3"
-                            style="background: rgba(255,255,255,0.04); border-radius: 16px; border: 1px solid rgba(255,255,255,0.08);">
-                            <div class="section-title mb-2"><i class="bi bi-info-circle"></i> Student Information</div>
+                        <div class="glass-card p-3 mt-3" style="background: rgba(43, 18, 76, 0.03);">
+                            <div class="section-title mb-2"><i class="ri-information-line"></i> Student Information</div>
                             <div class="profile-meta" id="summaryEmail"></div>
                             <div class="profile-meta" id="summaryAddress"></div>
-                            <div class="profile-meta mt-2 text-info" id="summaryRemaining">Remaining Sessions: 30</div>
+                            <div class="profile-meta mt-2 text-primary" id="summaryRemaining">Remaining Sessions: 30</div>
                             <div class="profile-meta text-warning" id="summaryPoints">Reward Points: 0</div>
                         </div>
                     </div>
@@ -1211,14 +645,44 @@
 
                 <div class="content-grid">
                     <div class="glass-card content-card">
-                        <div class="section-title"><i class="bi bi-megaphone"></i> Announcement</div>
+                        <div class="section-title"><i class="ri-gift-2-line"></i> Points & Rewards</div>
+                        <div class="d-flex flex-column gap-3">
+                            <div class="text-center py-3 rounded-4" style="background: var(--soft-violet);">
+                                <div style="font-size: 2.5rem; font-weight: 800; color: var(--primary-violet); line-height:1;" id="homeRewardTotalPoints">0</div>
+                                <div class="small fw-700 text-muted mt-1 text-uppercase">Total Points</div>
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                <div class="flex-fill text-center py-2 rounded-4" style="background: rgba(237,180,47,0.1); border: 1px solid rgba(237,180,47,0.25);">
+                                    <div class="fw-800 color-gold" style="font-size: 1.2rem; color: var(--accent-gold);" id="homeRewardLastPoints">0</div>
+                                    <div class="small fw-700 opacity-75" style="font-size: 0.65rem; color: var(--accent-gold);">LAST SIT-IN</div>
+                                </div>
+                                <div class="flex-fill text-center py-2 rounded-4" style="background: var(--soft-violet); border: 1px dashed rgba(43,18,76,0.15);">
+                                    <div class="fw-700" style="font-size: 0.85rem; color: var(--primary-violet);">1 pt = 30m</div>
+                                    <div class="small text-muted" style="font-size: 0.65rem;">EARNING RATE</div>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-primary-gradient w-100 py-2" data-section-jump="rewards">
+                                <i class="ri-exchange-funds-line"></i> Redeem Rewards
+                            </button>
+                            
+                            <div class="mt-2">
+                                <div class="section-title mb-2" style="font-size: 0.9rem;"><i class="ri-history-line"></i> Recent Redemption</div>
+                                <div id="homeRedemptionBrief" class="small text-muted text-center py-2">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card content-card">
+                        <div class="section-title"><i class="ri-notification-3-line"></i> Announcement</div>
                         <div class="scroll-pane" id="announcementList">
                             <div class="announcement-empty">Loading announcements...</div>
                         </div>
                     </div>
 
                     <div class="glass-card content-card">
-                        <div class="section-title"><i class="bi bi-journal-text"></i> Rules and Regulation</div>
+                        <div class="section-title"><i class="ri-file-list-3-line"></i> Rules and Regulation</div>
                         <div class="scroll-pane">
                             <ul class="rules-list ps-3 mb-0">
                                 <li>Maintain silence, proper decorum, and discipline inside the laboratory.</li>
@@ -1234,105 +698,83 @@
             </section>
 
             <section class="section-panel" data-panel="edit-profile">
-                <div class="glass-card form-shell">
-                    <div class="glass-card avatar-card">
-                        <div class="avatar-frame">
-                            <img src="assets/ccs-logo.png" alt="Profile Photo" id="profilePhotoPreview">
-                        </div>
-                        <h3 class="h5 fw-bold mb-1" id="avatarName">Student Profile</h3>
-                        <div class="small-note" id="avatarInfo">Upload or capture an image to update your profile
-                            picture.</div>
+                <div class="glass-card">
+                    <div class="row g-4">
+                        <div class="col-lg-4 text-center">
+                            <div class="avatar-frame mb-3" style="width: 180px; height: 180px; margin: 0 auto; border-radius: 50%; padding: 5px; background: var(--accent-gold);">
+                                <img src="assets/ccs-logo.png" alt="Profile Photo" id="profilePhotoPreview" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                            </div>
+                            <h3 class="h5 fw-bold mb-1" id="avatarName">Student Profile</h3>
+                            <div class="small-note mb-3" id="avatarInfo">Update your profile picture.</div>
 
-                        <div class="upload-actions">
-                            <label class="btn btn-primary-gradient mb-0" for="photoUpload"><i
-                                    class="bi bi-upload me-1"></i>Upload Image</label>
-                            <button class="btn btn-outline-soft" type="button" id="takePhotoBtn"><i
-                                    class="bi bi-camera me-1"></i>Take Photo</button>
-                            <input type="file" id="photoUpload" accept="image/*" class="d-none">
-                        </div>
-
-                        <p class="small-note mt-3 mb-0">On phones and tablets, the take photo button opens the camera
-                            when your browser supports image capture.</p>
-                    </div>
-
-                    <div class="glass-card form-card">
-                        <div class="section-title"><i class="bi bi-pencil-square"></i> Edit Profile</div>
-                        <div class="preview-row">
-                            <img src="assets/ccs-logo.png" alt="Preview" class="preview-thumb" id="miniPreview">
-                            <div>
-                                <div class="fw-semibold" id="previewName">Student Name</div>
-                                <div class="field-hint">Your changes are saved in the browser for this prototype.</div>
+                            <div class="d-grid gap-2">
+                                <label class="btn btn-primary-gradient mb-0" for="photoUpload"><i class="ri-upload-line me-1"></i>Upload Image</label>
+                                <input type="file" id="photoUpload" accept="image/*" class="d-none">
                             </div>
                         </div>
 
-                        <form id="profileForm" novalidate>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label" for="profileIdNumber">ID Number</label>
-                                    <input type="text" id="profileIdNumber" class="form-control" readonly>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="profileEmail">Email</label>
-                                    <input type="email" id="profileEmail" class="form-control"
-                                        placeholder="email@example.com">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="profileLastName">Last Name</label>
-                                    <input type="text" id="profileLastName" class="form-control"
-                                        placeholder="Last Name">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="profileFirstName">First Name</label>
-                                    <input type="text" id="profileFirstName" class="form-control"
-                                        placeholder="First Name">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="profileMiddleName">Middle Name</label>
-                                    <input type="text" id="profileMiddleName" class="form-control"
-                                        placeholder="Middle Name">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="profileCourse">Course</label>
-                                    <select id="profileCourse" class="form-select">
-                                        <option value="BSIT">BSIT</option>
-                                        <option value="BSCS">BSCS</option>
-                                        <option value="BSIS">BSIS</option>
-                                        <option value="ACT">ACT</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="profileYearLevel">Year Level</label>
-                                    <select id="profileYearLevel" class="form-select">
-                                        <option value="1">1st Year</option>
-                                        <option value="2">2nd Year</option>
-                                        <option value="3">3rd Year</option>
-                                        <option value="4">4th Year</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="profileAddress">Address</label>
-                                    <input type="text" id="profileAddress" class="form-control"
-                                        placeholder="Home address">
-                                </div>
-                                <div class="col-12">
-                                    <div class="d-flex flex-wrap gap-2 mt-1">
-                                        <button type="submit" class="btn btn-primary-gradient"><i
-                                                class="bi bi-save me-1"></i>Save Profile</button>
-                                        <button type="button" class="btn btn-outline-soft" id="resetProfileBtn"><i
-                                                class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+                        <div class="col-lg-8">
+                            <div class="section-title"><i class="ri-edit-2-line"></i> Edit Profile</div>
+                            <form id="profileForm" novalidate>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">ID Number</label>
+                                        <input type="text" id="profileIdNumber" class="form-control" readonly>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" id="profileEmail" class="form-control">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Last Name</label>
+                                        <input type="text" id="profileLastName" class="form-control">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">First Name</label>
+                                        <input type="text" id="profileFirstName" class="form-control">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Middle Name</label>
+                                        <input type="text" id="profileMiddleName" class="form-control">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Course</label>
+                                        <select id="profileCourse" class="form-select">
+                                            <option value="BSIT">BSIT</option>
+                                            <option value="BSCS">BSCS</option>
+                                            <option value="BSIS">BSIS</option>
+                                            <option value="ACT">ACT</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Year Level</label>
+                                        <select id="profileYearLevel" class="form-select">
+                                            <option value="1">1st Year</option>
+                                            <option value="2">2nd Year</option>
+                                            <option value="3">3rd Year</option>
+                                            <option value="4">4th Year</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Address</label>
+                                        <input type="text" id="profileAddress" class="form-control">
+                                    </div>
+                                    <div class="col-12 mt-4">
+                                        <button type="submit" class="btn btn-primary-gradient"><i class="ri-save-line me-1"></i>Save Changes</button>
+                                        <button type="button" class="btn btn-outline-soft ms-2" id="resetProfileBtn" style="color: var(--primary-violet); border-color: var(--primary-violet);"><i class="ri-refresh-line me-1"></i>Reset</button>
                                     </div>
                                 </div>
-                            </div>
-                        </form>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </section>
 
             <section class="section-panel" data-panel="history">
                 <div class="glass-card history-card">
-                    <div class="section-title"><i class="bi bi-clock-history"></i> History Information</div>
+                    <div class="section-title"><i class="ri-history-line"></i> History Information</div>
                     <div class="table-responsive">
-                        <table class="table table-dark-surface align-middle">
+                        <table class="table table-striped align-middle">
                             <thead>
                                 <tr>
                                     <th>Date</th>
@@ -1345,8 +787,7 @@
                             </thead>
                             <tbody id="historyBody">
                                 <tr>
-                                    <td colspan="7" class="text-center py-4 text-white-50">No session history available
-                                        yet.</td>
+                                    <td colspan="6" class="text-center py-4 text-muted">No session history available yet.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1355,40 +796,87 @@
             </section>
 
             <section class="section-panel" data-panel="rewards">
-                <div class="content-grid">
-                    <div class="glass-card content-card">
-                        <div class="section-title"><i class="bi bi-trophy"></i>Reward Summary</div>
-                        <div class="stats-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
-                            <div class="stat-box">
-                                <div class="stat-number" id="rewardTotalPoints">0</div>
-                                <div class="stat-label">Total Points</div>
+                <div class="row g-4">
+                    <!-- LEFT: Points summary + Redeem -->
+                    <div class="col-lg-4">
+                        <div class="glass-card h-100">
+                            <div class="section-title"><i class="ri-gift-2-line"></i> Points &amp; Rewards</div>
+
+                            <!-- Total Points -->
+                            <div class="text-center py-3 mb-2 rounded-4" style="background: var(--soft-violet);">
+                                <div style="font-size: 3rem; font-weight: 800; color: var(--primary-violet); line-height:1;" id="rewardTotalPoints">0</div>
+                                <div class="small fw-700 text-muted mt-1 text-uppercase" style="letter-spacing:.08em;">Total Points</div>
                             </div>
-                            <div class="stat-box">
-                                <div class="stat-number" id="rewardRank">-</div>
-                                <div class="stat-label">Current Rank</div>
+
+                            <!-- Last Sit-in Points -->
+                            <div class="text-center py-2 mb-3 rounded-4" style="background: rgba(237,180,47,0.1); border: 1px solid rgba(237,180,47,0.25);">
+                                <div style="font-size: 1.7rem; font-weight: 800; color: var(--accent-gold); line-height:1;" id="rewardLastPoints">0</div>
+                                <div class="small fw-700 mt-1" style="color: var(--accent-gold); letter-spacing:.06em;">LAST SIT-IN POINTS</div>
                             </div>
+
+                            <!-- Equivalence note -->
+                            <div class="rounded-4 p-3 mb-4 text-center" style="background: var(--soft-violet); border: 1.5px dashed rgba(43,18,76,0.15);">
+                                <div class="fw-700" style="color: var(--primary-violet);">1 point = 30 minutes</div>
+                                <div class="small text-muted mt-1">REDEEM REWARDS AT PSITS</div>
+                            </div>
+
+                            <!-- Redeem form -->
+                            <div class="mb-2 fw-700" style="color: var(--primary-violet); font-family:'Sora',sans-serif; font-size:.95rem;">Redeem Your Points</div>
+                            <select id="redeemItemSelect" class="form-select mb-3">
+                                <option value="">Choose an item</option>
+                                <option value="Pencil|3">Pencil — 3 pts</option>
+                                <option value="Ballpoint Pen|5">Ballpoint Pen — 5 pts</option>
+                                <option value="Paper|10">Paper — 10 pts</option>
+                                <option value="Liquid Eraser|13">Liquid Eraser — 13 pts</option>
+                                <option value="Mouse Pad|20">Mouse Pad — 20 pts</option>
+                                <option value="Mouse|30">Mouse — 30 pts</option>
+                            </select>
+                            <button id="redeemBtn" class="btn btn-primary-gradient w-100">
+                                <i class="ri-exchange-funds-line"></i> Redeem Item
+                            </button>
                         </div>
-                        <div class="empty-note mt-3">Points are awarded when your sit-in session is completed.</div>
                     </div>
 
-                    <div class="glass-card content-card">
-                        <div class="section-title"><i class="bi bi-clock-history"></i>Recent Reward Activity</div>
-                        <div class="table-responsive">
-                            <table class="table table-dark-surface align-middle">
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Description</th>
-                                        <th>Points</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="rewardHistoryBody">
-                                    <tr>
-                                        <td colspan="3" class="text-center py-4 text-white-50">Loading reward history...
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                    <!-- RIGHT: Reward activity + Redemption history -->
+                    <div class="col-lg-8">
+                        <!-- Reward activity -->
+                        <div class="glass-card mb-4">
+                            <div class="section-title"><i class="ri-history-line"></i> Recent Reward Activity</div>
+                            <div class="table-responsive">
+                                <table class="table table-striped align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Description</th>
+                                            <th>Points</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rewardHistoryBody">
+                                        <tr><td colspan="3" class="text-center py-4 text-muted">Loading rewards...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Redemption history -->
+                        <div class="glass-card">
+                            <div class="section-title"><i class="ri-shopping-bag-3-line"></i> Redemption History</div>
+                            <div class="table-responsive">
+                                <table class="table table-striped align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Item</th>
+                                            <th>Cost</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="redemptionHistoryBody">
+                                        <tr><td colspan="5" class="text-center py-4 text-muted">No redemptions yet.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1396,9 +884,7 @@
 
             <section class="section-panel" data-panel="notifications">
                 <div class="glass-card content-card">
-                    <div class="section-title"><i class="bi bi-bell"></i>Notification Center</div>
-                    <div class="empty-note mb-3">Recent alerts are collected from announcements, reservations, feedback,
-                        and reward updates.</div>
+                    <div class="section-title"><i class="ri-notification-3-line"></i>Notification Center</div>
                     <div class="scroll-pane" id="notificationList" style="max-height: 420px;">
                         <div class="announcement-empty">Loading notifications...</div>
                     </div>
@@ -1406,22 +892,44 @@
             </section>
 
             <section class="section-panel" data-panel="software">
-                <div class="glass-card content-card">
-                    <div class="section-title"><i class="bi bi-box-seam"></i>Software Availability</div>
-                    <div class="empty-note mb-3">Check what software applications are available in each laboratory.
+                <div class="glass-card">
+                    <div class="section-title"><i class="ri-macbook-line"></i> Available Software</div>
+
+                    <!-- Filter -->
+                    <div class="d-flex align-items-end gap-3 mb-4 flex-wrap">
+                        <div>
+                            <label class="form-label mb-1">Filter by Lab</label>
+                            <select id="softwareLabFilter" class="form-select" style="min-width: 180px;">
+                                <option value="">All Labs</option>
+                                <script>
+                                    for(let i=1; i<=50; i++) document.write(`<option value="S${i}">S${i}</option>`);
+                                </script>
+                            </select>
+                        </div>
+                        <button id="softwareFilterBtn" class="btn btn-primary-gradient" style="height: 48px;">
+                            <i class="ri-filter-3-line"></i> Filter
+                        </button>
                     </div>
+
+                    <!-- Table -->
                     <div class="table-responsive">
-                        <table class="table table-dark-surface align-middle">
+                        <table class="table table-striped table-hover align-middle">
                             <thead>
                                 <tr>
-                                    <th>Laboratory / PC</th>
-                                    <th>Available Software</th>
+                                    <th>Title</th>
+                                    <th>Description</th>
+                                    <th>Lab</th>
+                                    <th>File</th>
+                                    <th>Size</th>
+                                    <th>Uploaded</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody id="softwareListBody">
                                 <tr>
-                                    <td colspan="2" class="text-center py-4 text-white-50">Loading software
-                                        availability...</td>
+                                    <td colspan="7" class="text-center py-5 opacity-50">
+                                        <i class="ri-loader-4-line ri-spin fs-1"></i>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1431,101 +939,77 @@
 
             <section class="section-panel" data-panel="reservation">
                 <div class="glass-card reservation-card">
-                    <div class="section-title"><i class="bi bi-journal-bookmark"></i> Reservation</div>
-                    <div class="row g-4 align-items-center">
-                        <div class="col-lg-7">
-                            <form id="reservationForm" class="row g-3" novalidate>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="reservationIdNumber">ID Number</label>
-                                    <input type="text" id="reservationIdNumber" class="form-control" readonly>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="reservationName">Student Name</label>
-                                    <input type="text" id="reservationName" class="form-control" readonly>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="reservationPurpose">Purpose / Language</label>
-                                    <select id="reservationPurpose" class="form-select" required>
-                                        <option value="">Select language/use</option>
-                                        <option value="C Programming">C Programming</option>
-                                        <option value="Java">Java</option>
-                                        <option value="Python">Python</option>
-                                        <option value="Web Development">Web Development</option>
-                                        <option value="Database">Database</option>
-                                        <option value="Other">Other</option>
-                                    </select>
-                                </div>
-                                <div class="col-12">
-                                    <input type="hidden" id="reservationLab" value="">
-                                    <label class="form-label">Select PC <span class="pc-selected-label"
-                                            id="pcSelectedLabel">None selected</span></label>
-                                    <div class="pc-grid-wrapper">
-                                        <div class="pc-grid-legend">
-                                            <div class="legend-item"><span class="legend-dot available"></span>
-                                                Available</div>
-                                            <div class="legend-item"><span class="legend-dot occupied"></span> Occupied
-                                            </div>
-                                            <div class="legend-item"><span class="legend-dot selected"></span> Selected
-                                            </div>
-                                        </div>
-                                        <div class="pc-grid" id="pcGrid"></div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="reservationTime">Time In</label>
-                                    <input type="time" id="reservationTime" class="form-control">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="reservationDate">Date</label>
-                                    <input type="date" id="reservationDate" class="form-control">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label" for="reservationSessions">Remaining Sessions</label>
-                                    <input type="number" id="reservationSessions" class="form-control" value="30"
-                                        readonly>
-                                </div>
-                                <div class="col-12">
-                                    <button type="submit" class="btn btn-primary-gradient"><i
-                                            class="bi bi-check2-circle me-1"></i>Reserve</button>
-                                </div>
-                            </form>
+                    <div class="section-title"><i class="ri-bookmark-3-line"></i> Reservation</div>
+                    <form id="reservationForm" class="row g-3" novalidate>
+                        <div class="col-md-6">
+                            <label class="form-label">ID Number</label>
+                            <input type="text" id="reservationIdNumber" class="form-control" readonly>
                         </div>
-                        <div class="col-lg-5">
-                            <div class="glass-card p-4"
-                                style="background: rgba(255,255,255,0.04); border-radius: 16px; border: 1px solid rgba(255,255,255,0.08);">
-                                <div class="section-title mb-3"><i class="bi bi-lightbulb"></i> Reservation Notes</div>
-                                <ul class="rules-list ps-3 mb-0">
-                                    <li>Select the programming language or use you will work on before reserving.</li>
-                                    <li>Choose the laboratory, date, and time so the reservation record is complete.
-                                    </li>
-                                    <li>Reservation data is stored locally in this prototype.</li>
-                                </ul>
+                        <div class="col-md-6">
+                            <label class="form-label">Student Name</label>
+                            <input type="text" id="reservationName" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Purpose / Language</label>
+                            <select id="reservationPurpose" class="form-select" required>
+                                <option value="">Select language/use</option>
+                                <option value="C Programming">C Programming</option>
+                                <option value="Java">Java</option>
+                                <option value="Python">Python</option>
+                                <option value="Web Development">Web Development</option>
+                                <option value="Database">Database</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Remaining Sessions</label>
+                            <input type="number" id="reservationSessions" class="form-control" readonly>
+                        </div>
+                        <div class="col-12 mt-4">
+                            <label class="form-label">Select PC <span class="pc-selected-label ms-2" id="pcSelectedLabel">None selected</span></label>
+                            <input type="hidden" id="reservationLab">
+                            <!-- Legend -->
+                            <div class="pc-legend mt-2 mb-2">
+                                <div class="pc-legend-item"><div class="pc-legend-dot" style="background:#6ee7b7;border:1.5px solid #34d399;"></div> Available</div>
+                                <div class="pc-legend-item"><div class="pc-legend-dot" style="background:#fde047;border:1.5px solid #facc15;"></div> Maintenance</div>
+                                <div class="pc-legend-item"><div class="pc-legend-dot" style="background:#fca5a5;border:1.5px solid #f87171;"></div> Out of Order / In Use</div>
+                                <div class="pc-legend-item"><div class="pc-legend-dot" style="background:#fef3c7;border:2px solid var(--accent-gold);"></div> Selected</div>
                             </div>
+                            <div class="pc-grid" id="pcGrid"></div>
                         </div>
-                    </div>
+                        <div class="col-md-6 mt-4">
+                            <label class="form-label">Date</label>
+                            <input type="date" id="reservationDate" class="form-control">
+                        </div>
+                        <div class="col-md-6 mt-4">
+                            <label class="form-label">Time In</label>
+                            <input type="time" id="reservationTime" class="form-control">
+                        </div>
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-primary-gradient w-100"><i class="ri-checkbox-circle-line me-1"></i>Submit Reservation</button>
+                        </div>
+                    </form>
                 </div>
             </section>
 
             <section class="section-panel" data-panel="reservation-status">
-                <div class="glass-card history-card">
-                    <div class="section-title"><i class="bi bi-inbox"></i> Reservation Status</div>
+                <div class="glass-card">
+                    <div class="section-title"><i class="ri-inbox-line"></i> Reservation Status</div>
                     <div class="table-responsive">
-                        <table class="table table-dark-surface align-middle">
+                        <table class="table table-striped align-middle">
                             <thead>
                                 <tr>
-                                    <th>ID Number</th>
+                                    <th>Date</th>
+                                    <th>Time In</th>
+                                    <th>Time Out</th>
+                                    <th>Duration</th>
                                     <th>Lab</th>
-                                    <th>Purpose</th>
-                                    <th>Preferred Date</th>
-                                    <th>Preferred Time</th>
                                     <th>Status</th>
-                                    <th>Created</th>
                                 </tr>
                             </thead>
                             <tbody id="reservationStatusBody">
                                 <tr>
-                                    <td colspan="7" class="text-center py-4 text-white-50">No reservation requests
-                                        available yet.</td>
+                                    <td colspan="6" class="text-center py-4 text-muted">No reservations yet.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1536,28 +1020,24 @@
             <section class="section-panel" data-panel="feedback">
                 <div class="content-grid">
                     <div class="glass-card content-card">
-                        <div class="section-title mb-3"><i class="bi bi-chat-left-text"></i> Submit Feedback</div>
+                        <div class="section-title"><i class="ri-chat-voice-line"></i> Submit Feedback</div>
                         <form id="feedbackForm" class="row g-3" novalidate>
                             <div class="col-12">
-                                <label class="form-label" for="feedbackSubject">Subject</label>
-                                <input type="text" id="feedbackSubject" class="form-control"
-                                    placeholder="e.g. Lab experience" required>
+                                <label class="form-label">Subject</label>
+                                <input type="text" id="feedbackSubject" class="form-control" placeholder="e.g. Lab experience" required>
                             </div>
                             <div class="col-12">
-                                <label class="form-label" for="feedbackMessage">Message</label>
-                                <textarea id="feedbackMessage" class="form-control" rows="6"
-                                    placeholder="Write your feedback here" required></textarea>
+                                <label class="form-label">Message</label>
+                                <textarea id="feedbackMessage" class="form-control" rows="6" placeholder="Write your feedback here" required></textarea>
                             </div>
-                            <div class="col-12 d-flex mt-4">
-                                <button type="submit" class="btn btn-primary-gradient"><i
-                                        class="bi bi-send me-1"></i>Submit Feedback</button>
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-primary-gradient"><i class="ri-send-plane-line me-1"></i>Submit Feedback</button>
                             </div>
                         </form>
                     </div>
 
                     <div class="glass-card content-card">
-                        <div class="section-title mb-3"><i class="bi bi-clock-history"></i> My Feedback</div>
-                        <div class="empty-note mb-3">View the status of your submitted feedback below.</div>
+                        <div class="section-title"><i class="ri-history-line"></i> My Feedback</div>
                         <div class="scroll-pane" id="feedbackList">
                             <div class="feedback-empty">Loading feedback...</div>
                         </div>
@@ -1567,26 +1047,6 @@
         </main>
     </div>
 
-    <div class="camera-overlay" id="cameraOverlay" aria-hidden="true">
-        <div class="camera-card">
-            <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
-                <div>
-                    <h2 class="h5 fw-bold mb-1">Take Photo</h2>
-                    <div class="small-note mb-0">Allow camera access, then capture your profile picture.</div>
-                </div>
-                <button type="button" class="btn btn-outline-soft" id="closeCameraBtn"><i
-                        class="bi bi-x-lg me-1"></i>Close</button>
-            </div>
-            <video id="cameraVideo" class="camera-preview mb-3" autoplay playsinline></video>
-            <canvas id="cameraCanvas" class="d-none"></canvas>
-            <div class="d-flex flex-wrap gap-2 justify-content-end">
-                <button type="button" class="btn btn-outline-soft" id="switchCameraBtn"><i
-                        class="bi bi-arrow-repeat me-1"></i>Switch Camera</button>
-                <button type="button" class="btn btn-primary-gradient" id="captureBtn"><i
-                        class="bi bi-camera-fill me-1"></i>Capture</button>
-            </div>
-        </div>
-    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
@@ -1596,7 +1056,6 @@
                 const projectFolder = parts.length >= 2 ? parts[parts.length - 2] : 'SysArch-login-register-prototype';
                 return `http://localhost/${projectFolder}/backend/api/index.php`;
             }
-
             return new URL('backend/api/index.php', window.location.href).href;
         }
 
@@ -1609,114 +1068,90 @@
         }
 
         function buildFallbackAvatar(seed, name) {
-            const source = String(seed || name || 'student');
-            let hash = 0;
-            for (let index = 0; index < source.length; index += 1) {
-                hash = ((hash << 5) - hash) + source.charCodeAt(index);
-                hash |= 0;
-            }
-
-            const hue = Math.abs(hash) % 360;
-            const hue2 = (hue + 28) % 360;
-            const labelSource = String(name || source).trim().split(/\s+/).filter(Boolean);
-            const firstInitial = (labelSource[0] || source).charAt(0).toUpperCase() || 'S';
-            const secondInitial = (labelSource[1] || source).charAt(0).toUpperCase() || '';
-            const label = `${firstInitial}${secondInitial}`.trim() || 'S';
-
-            const svg = `
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Student avatar">
-                    <defs>
-                        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="hsl(${hue}, 75%, 58%)" />
-                            <stop offset="100%" stop-color="hsl(${hue2}, 72%, 42%)" />
-                        </linearGradient>
-                    </defs>
-                    <rect width="256" height="256" rx="128" fill="url(#g)" />
-                    <circle cx="88" cy="96" r="28" fill="rgba(255,255,255,0.16)" />
-                    <circle cx="168" cy="88" r="18" fill="rgba(255,255,255,0.12)" />
-                    <text x="128" y="150" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="92" font-weight="700" letter-spacing="2">${label}</text>
-                </svg>
-            `;
-
-            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg.trim())}`;
+            const label = (name || seed || 'S').charAt(0).toUpperCase();
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="#2b124c"/><text x="128" y="160" text-anchor="middle" fill="#edb42f" font-family="Sora" font-size="120" font-weight="800">${label}</text></svg>`;
+            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
         }
+
         const userData = localStorage.getItem(USER_KEY);
-        if (!userData) {
-            window.location.href = 'login.html';
-        }
+        if (!userData) window.location.href = 'login.html';
+        const baseUser = JSON.parse(userData);
+        if (baseUser.role === 'admin') window.location.href = 'admin-dashboard.html';
 
-        const baseUser = userData ? JSON.parse(userData) : {};
-        if (baseUser && baseUser.role === 'admin') {
-            window.location.href = 'admin-dashboard.html';
-        }
         const profileStorageKey = buildProfileStorageKey(baseUser.id_number);
-        const legacyProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null') || {};
-        const savedProfile = JSON.parse(localStorage.getItem(profileStorageKey) || 'null') || (legacyProfile.id_number === baseUser.id_number ? legacyProfile : {});
+        const savedProfile = JSON.parse(localStorage.getItem(profileStorageKey) || '{}');
+        
         const profile = {
-            id_number: baseUser.id_number || '00-0000',
-            last_name: baseUser.last_name || 'Student',
-            first_name: baseUser.first_name || 'Student',
-            middle_name: baseUser.middle_name || '',
-            course: baseUser.course || 'BSIT',
-            year_level: String(baseUser.year_level || '1'),
-            email: baseUser.email || 'student@example.com',
-            address: baseUser.address || '',
-            remaining_sessions: Number(baseUser.remaining_sessions ?? 30),
-            reward_points: Number(baseUser.reward_points ?? savedProfile.reward_points ?? 0),
-            photo: savedProfile.photo || buildFallbackAvatar(baseUser.id_number, `${baseUser.first_name || ''} ${baseUser.last_name || ''}`)
+            id_number: baseUser.id_number,
+            first_name: savedProfile.first_name || baseUser.first_name,
+            last_name: savedProfile.last_name || baseUser.last_name,
+            middle_name: savedProfile.middle_name || baseUser.middle_name || '',
+            email: savedProfile.email || baseUser.email,
+            course: savedProfile.course || baseUser.course,
+            year_level: savedProfile.year_level || baseUser.year_level,
+            address: savedProfile.address || baseUser.address || '',
+            photo: savedProfile.photo || buildFallbackAvatar(baseUser.id_number, baseUser.first_name),
+            remaining_sessions: baseUser.remaining_sessions ?? 30,
+            reward_points: baseUser.reward_points ?? 0
         };
-        const defaultProfilePhoto = profile.photo;
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
-            const icons = {
-                success: 'bi-check-circle-fill',
-                error: 'bi-x-circle-fill',
-                warning: 'bi-exclamation-triangle-fill'
-            };
+            const icons = { success: 'ri-checkbox-circle-fill', error: 'ri-close-circle-fill', warning: 'ri-error-warning-fill' };
             const toast = document.createElement('div');
             toast.className = `toast-notif ${type}`;
-            toast.innerHTML = `<i class="bi ${icons[type] || icons.success} toast-icon"></i><span>${message}</span>`;
+            toast.innerHTML = `<i class="${icons[type]} fs-5"></i><span>${message}</span>`;
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.animation = 'toastOut 0.35s forwards';
                 setTimeout(() => toast.remove(), 350);
-            }, 3200);
+            }, 3000);
         }
 
         async function apiGet(action, query = '') {
-            const url = `${API_BASE}?action=${encodeURIComponent(action)}${query ? `&${query}` : ''}`;
-            const response = await fetch(url);
-            return await response.json();
+            const res = await fetch(`${API_BASE}?action=${action}${query ? `&${query}` : ''}`);
+            return await res.json();
         }
 
         async function apiPost(action, payload) {
-            const response = await fetch(`${API_BASE}?action=${encodeURIComponent(action)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            return await response.json();
+            try {
+                const res = await fetch(`${API_BASE}?action=${action}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const text = await res.text();
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    console.error('Non-JSON response:', text);
+                    return { success: false, message: 'Server error: Invalid response format.' };
+                }
+            } catch (err) {
+                console.error('API Post error:', err);
+                return { success: false, message: 'Network error.' };
+            }
         }
 
-        function fullName(data = profile) {
-            return [data.first_name, data.middle_name, data.last_name].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+        function fullName() {
+            return `${profile.first_name} ${profile.last_name}`.trim();
         }
 
-        function updateProfilePhoto(source) {
-            const mainPhoto = document.getElementById('profilePhotoPreview');
-            const miniPhoto = document.getElementById('miniPreview');
-            const summaryPhoto = document.getElementById('summaryPhoto');
-            [mainPhoto, miniPhoto, summaryPhoto].forEach(img => {
-                if (img) img.src = source;
-            });
-        }
-
-        function fillProfileForm() {
+        function fillProfileData() {
+            document.getElementById('homeTitle').textContent = `Welcome, ${profile.first_name}!`;
+            document.getElementById('summaryName').textContent = fullName();
+            document.getElementById('summaryMeta').textContent = profile.id_number;
+            document.getElementById('summaryCourse').textContent = `${profile.course} - Year ${profile.year_level}`;
+            document.getElementById('summaryEmail').textContent = profile.email;
+            document.getElementById('summaryRemaining').textContent = `Remaining Sessions: ${profile.remaining_sessions}`;
+            document.getElementById('summaryPoints').textContent = `Reward Points: ${profile.reward_points}`;
+            document.getElementById('summaryPhoto').src = profile.photo;
+            document.getElementById('profilePhotoPreview').src = profile.photo;
+            
             document.getElementById('profileIdNumber').value = profile.id_number;
             document.getElementById('profileEmail').value = profile.email;
-            document.getElementById('profileLastName').value = profile.last_name;
             document.getElementById('profileFirstName').value = profile.first_name;
+            document.getElementById('profileLastName').value = profile.last_name;
             document.getElementById('profileMiddleName').value = profile.middle_name;
             document.getElementById('profileCourse').value = profile.course;
             document.getElementById('profileYearLevel').value = profile.year_level;
@@ -1724,632 +1159,456 @@
 
             document.getElementById('reservationIdNumber').value = profile.id_number;
             document.getElementById('reservationName').value = fullName();
-            document.getElementById('reservationDate').value = new Date().toISOString().slice(0, 10);
-
-            document.getElementById('homeTitle').textContent = `Welcome back, ${profile.first_name}!`;
-            document.getElementById('homeSubtitle').textContent = `You are signed in as ${fullName()} from ${profile.course} Year ${profile.year_level}. Update your profile photo, edit your details, or reserve a laboratory slot from this dashboard.`;
-            document.getElementById('summaryName').textContent = fullName();
-            document.getElementById('summaryMeta').textContent = `ID Number: ${profile.id_number}`;
-            document.getElementById('summaryCourse').textContent = `${profile.course} - Year ${profile.year_level}`;
-            document.getElementById('summaryEmail').textContent = `Email: ${profile.email}`;
-            document.getElementById('summaryAddress').textContent = `Address: ${profile.address || 'Not provided'}`;
-            document.getElementById('avatarName').textContent = fullName();
-            document.getElementById('avatarInfo').textContent = `${profile.course} - Year ${profile.year_level}`;
-            document.getElementById('previewName').textContent = fullName();
-            document.getElementById('summaryRemaining').textContent = `Remaining Sessions: ${profile.remaining_sessions}`;
-            document.getElementById('summaryPoints').textContent = `Reward Points: ${profile.reward_points}`;
-            const remainingLabel = document.querySelector('[data-remaining-label]');
-            if (remainingLabel) {
-                remainingLabel.textContent = 'Remaining Sessions';
-            }
             document.getElementById('reservationSessions').value = profile.remaining_sessions;
-            updateProfilePhoto(profile.photo);
         }
 
-        function setActiveSection(sectionName) {
-            document.querySelectorAll('.section-panel').forEach(panel => {
-                panel.classList.toggle('active', panel.dataset.panel === sectionName);
-            });
-            document.querySelectorAll('[data-section]').forEach(link => {
-                link.classList.toggle('active', link.dataset.section === sectionName);
-            });
+        function setActiveSection(section) {
+            document.querySelectorAll('.section-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === section));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l.dataset.section === section));
+            if (section === 'home') loadHomeData();
+            if (section === 'history') loadHistory();
+            if (section === 'rewards') loadRewards();
+            if (section === 'software') loadSoftware();
+            if (section === 'reservation') loadPcGrid();
+            if (section === 'reservation-status') loadReservations();
+            if (section === 'feedback') loadMyFeedback();
+            if (section === 'notifications') loadNotifications();
         }
 
-        function bindSectionLinks() {
-            document.querySelectorAll('[data-section]').forEach(link => {
-                link.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    setActiveSection(this.dataset.section);
-                });
-            });
-            document.querySelectorAll('[data-section-jump]').forEach(button => {
-                button.addEventListener('click', function () {
-                    setActiveSection(this.dataset.sectionJump);
-                });
-            });
-        }
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('ccs_theme', next);
+            themeToggle.querySelector('i').className = next === 'dark' ? 'ri-sun-line' : 'ri-moon-line';
+        });
+        const currentTheme = localStorage.getItem('ccs_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        themeToggle.querySelector('i').className = currentTheme === 'dark' ? 'ri-sun-line' : 'ri-moon-line';
 
-        function renderReservationStatus(reservations) {
-            const tbody = document.getElementById('reservationStatusBody');
-            if (!tbody) return;
+        document.querySelectorAll('[data-section]').forEach(l => l.addEventListener('click', e => {
+            e.preventDefault();
+            setActiveSection(l.dataset.section);
+        }));
 
-            if (!reservations.length) {
-                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-white-50">No reservation requests available yet.</td></tr>';
-                return;
+        document.querySelectorAll('[data-section-jump]').forEach(b => b.addEventListener('click', () => {
+            setActiveSection(b.dataset.sectionJump);
+        }));
+
+        document.getElementById('logoutLink').addEventListener('click', e => {
+            e.preventDefault();
+            localStorage.removeItem(USER_KEY);
+            window.location.href = 'login.html';
+        });
+
+        async function loadHomeData() {
+            const [statsRes, rewardRes, redRes, dashRes] = await Promise.all([
+                apiGet('student_stats', `id_number=${profile.id_number}`),
+                apiGet('reward_history', `id_number=${profile.id_number}`),
+                apiGet('get_redemptions', `id_number=${profile.id_number}`),
+                apiGet('student_dashboard', `id_number=${profile.id_number}`)
+            ]);
+
+            if (dashRes.success && dashRes.user) {
+                profile.reward_points = dashRes.user.reward_points;
+                profile.remaining_sessions = dashRes.user.remaining_sessions;
+                fillProfileData(); // Refresh all profile-based UI
             }
 
-            tbody.innerHTML = reservations.map(item => {
-                const statusBadge = item.status === 'approved'
-                    ? '<span class="badge text-bg-success">Approved</span>'
-                    : item.status === 'rejected'
-                        ? '<span class="badge text-bg-danger">Rejected</span>'
-                        : '<span class="badge text-bg-warning">Pending</span>';
+            if (statsRes.success) {
+                document.getElementById('statTotalHours').textContent = statsRes.stats.total_hours ?? '0';
+                document.getElementById('statNumberSessions').textContent = statsRes.stats.session_count ?? '0';
+                document.getElementById('statAvgDuration').textContent = statsRes.stats.average_duration_formatted || '-';
+                document.getElementById('statLongestSession').textContent = statsRes.stats.longest_session_formatted || '-';
+            }
+            
+            // Populate Home Rewards Card
+            document.getElementById('homeRewardTotalPoints').textContent = profile.reward_points || 0;
+            
+            if (rewardRes.success && rewardRes.rewards) {
+                const lastSitin = rewardRes.rewards.find(r => r.source_type === 'sitin');
+                document.getElementById('homeRewardLastPoints').textContent = lastSitin ? lastSitin.points : 0;
+            }
 
-                const dateStr = item.created_at ? new Date(item.created_at).toLocaleDateString() : '-';
-                return `
+            if (redRes.success && redRes.redemptions && redRes.redemptions.length > 0) {
+                const latest = redRes.redemptions[0];
+                document.getElementById('homeRedemptionBrief').innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded-3" style="background: rgba(43,18,76,0.05);">
+                        <span class="fw-600 small text-truncate" style="max-width: 140px;">${latest.item_name}</span>
+                        <span class="badge ${latest.status === 'claimed' ? 'bg-success' : 'bg-warning text-dark'}" style="font-size: 0.6rem;">
+                            ${latest.status.toUpperCase()}
+                        </span>
+                    </div>
+                `;
+            } else {
+                document.getElementById('homeRedemptionBrief').textContent = 'No redemptions yet.';
+            }
+
+            // Load Announcements
+            const announceRes = await apiGet('announcements', 'audience=student');
+            if (announceRes.success) {
+                const list = document.getElementById('announcementList');
+                if (announceRes.announcements.length === 0) {
+                    list.innerHTML = '<div class="announcement-empty">No announcements yet.</div>';
+                } else {
+                    list.innerHTML = announceRes.announcements.map(a => `
+                        <div class="mb-3 p-3 rounded" style="background: rgba(43, 18, 76, 0.03);">
+                            <h6 class="fw-bold mb-1">${a.title}</h6>
+                            <p class="small text-muted mb-2">${new Date(a.created_at).toLocaleDateString()}</p>
+                            <p class="mb-0 small">${a.body}</p>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        async function loadHistory() {
+            const res = await apiGet('student_history', `id_number=${profile.id_number}`);
+            const tbody = document.getElementById('historyBody');
+            if (res.success && res.history.length > 0) {
+                tbody.innerHTML = res.history.map(h => `
                     <tr>
-                        <td>${dateStr}</td>
-                        <td>${item.time_in ? new Date(item.time_in).toLocaleTimeString() : '-'}</td>
-                        <td>${item.time_out ? new Date(item.time_out).toLocaleTimeString() : '-'}</td>
-                        <td>${item.duration_time || '-'}</td>
-                        <td>${item.lab_room || ''}</td>
-                        <td>${statusBadge}</td>
+                        <td>${new Date(h.time_in).toLocaleDateString()}</td>
+                        <td>${new Date(h.time_in).toLocaleTimeString()}</td>
+                        <td>${h.time_out ? new Date(h.time_out).toLocaleTimeString() : '-'}</td>
+                        <td>${h.duration_time || '-'}</td>
+                        <td>${h.lab_room}</td>
+                        <td><span class="badge ${h.status === 'active' ? 'bg-success' : 'bg-secondary'}">${h.status}</span></td>
                     </tr>
-                `;
-            }).join('');
+                `).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No history found.</td></tr>';
+            }
         }
 
-        function escapeHtml(value) {
-            return String(value ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
+        async function loadRewards() {
+            const [rewardRes, dashRes] = await Promise.all([
+                apiGet('reward_history', `id_number=${profile.id_number}`),
+                apiGet('student_dashboard', `id_number=${profile.id_number}`)
+            ]);
 
-        function renderAnnouncements(announcements) {
-            const container = document.getElementById('announcementList');
-            if (!container) return;
+            // Total points
+            const points = dashRes.success ? (dashRes.user?.reward_points ?? 0) : 0;
+            document.getElementById('rewardTotalPoints').textContent = points;
 
-            if (!announcements.length) {
-                container.innerHTML = '<div class="announcement-empty">No announcements are available right now.</div>';
-                return;
+            // Last sit-in points — most recent reward_history entry of type 'sitin'
+            if (rewardRes.success && rewardRes.rewards) {
+                const lastSitin = rewardRes.rewards.find(r => r.source_type === 'sitin');
+                document.getElementById('rewardLastPoints').textContent = lastSitin ? lastSitin.points : 0;
+
+                const tbody = document.getElementById('rewardHistoryBody');
+                if (rewardRes.rewards.length > 0) {
+                    tbody.innerHTML = rewardRes.rewards.map(r => `
+                        <tr>
+                            <td>${new Date(r.created_at).toLocaleDateString()}</td>
+                            <td>${r.description}</td>
+                            <td class="fw-bold" style="color:#2ecc71;">+${r.points}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-muted">No reward activity.</td></tr>';
+                }
             }
 
-            const accordionId = 'announcementAccordion';
-            let html = `<div class="accordion accordion-flush" id="${accordionId}">`;
-
-            html += announcements.map((item, index) => {
-                const createdAt = item.created_at ? new Date(item.created_at).toLocaleDateString() : 'Today';
-                const icon = item.audience === 'all' ? 'bi-people' : item.audience === 'admin' ? 'bi-shield-lock' : 'bi-bell';
-                const headingId = `announceHeading${index}`;
-                const collapseId = `announceCollapse${index}`;
-
-                return `
-                    <div class="accordion-item bg-transparent border-bottom border-secondary">
-                        <h2 class="accordion-header" id="${headingId}">
-                            <button class="accordion-button collapsed bg-transparent text-light shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}" aria-expanded="false" aria-controls="${collapseId}">
-                                <div class="d-flex flex-column text-start w-100">
-                                    <div class="d-flex justify-content-between align-items-center w-100 pe-3">
-                                        <div class="fw-semibold text-info"><i class="bi ${icon} me-1"></i>${escapeHtml(item.title || 'Announcement')}</div>
-                                    </div>
-                                    <small class="text-white-50">${escapeHtml(item.posted_by || 'CCS Admin')} • ${escapeHtml(createdAt)}</small>
-                                </div>
-                            </button>
-                        </h2>
-                        <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="${headingId}" data-bs-parent="#${accordionId}">
-                            <div class="accordion-body text-light opacity-75">
-                                ${escapeHtml(item.body || '')}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            html += `</div>`;
-            container.innerHTML = html;
+            loadRedemptionHistory();
         }
 
-        function renderFeedbacks(feedbacks) {
-            const container = document.getElementById('feedbackList');
-            if (!container) return;
+        async function loadRedemptionHistory() {
+            const res = await apiGet('get_redemptions', `id_number=${profile.id_number}`);
+            const tbody = document.getElementById('redemptionHistoryBody');
+            if (res.success && res.redemptions && res.redemptions.length > 0) {
+                tbody.innerHTML = res.redemptions.map((r, i) => `
+                    <tr>
+                        <td class="fw-bold">${i + 1}</td>
+                        <td>${r.item_name}</td>
+                        <td><span class="badge" style="background:var(--accent-gold);color:var(--primary-violet);">${r.item_cost} pts</span></td>
+                        <td>
+                            <span class="badge ${r.status === 'claimed' ? 'bg-success' : r.status === 'rejected' ? 'bg-danger' : 'bg-warning text-dark'}">
+                                ${r.status === 'pending' ? 'READY FOR PICKUP' : r.status.toUpperCase()}
+                            </span>
+                        </td>
+                        <td class="small text-muted">${new Date(r.created_at).toLocaleString('en-PH',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}</td>
+                    </tr>
+                `).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No redemptions yet.</td></tr>';
+            }
+        }
 
-            if (!feedbacks.length) {
-                container.innerHTML = '<div class="feedback-empty">No feedback submitted yet.</div>';
+        document.getElementById('redeemBtn').addEventListener('click', async () => {
+            const sel = document.getElementById('redeemItemSelect').value;
+            if (!sel) { showToast('Please choose an item to redeem.', 'warning'); return; }
+            const [itemName, itemCost] = sel.split('|');
+            const currentPoints = parseInt(document.getElementById('rewardTotalPoints').textContent) || 0;
+            if (currentPoints < parseInt(itemCost)) {
+                showToast(`Not enough points. You need ${itemCost} pts but have ${currentPoints}.`, 'error');
                 return;
             }
-
-            const accordionId = 'feedbackAccordion';
-            let html = `<div class="accordion accordion-flush" id="${accordionId}">`;
-
-            html += feedbacks.map((item, index) => {
-                const createdAt = item.created_at ? new Date(item.created_at).toLocaleString() : 'Today';
-                const statusLabel = item.status === 'reviewed' ? 'Reviewed' : 'New';
-                const statusClass = item.status === 'reviewed' ? 'text-bg-success' : 'text-bg-warning';
-                const headingId = `feedbackHeading${index}`;
-                const collapseId = `feedbackCollapse${index}`;
-
-                return `
-                    <div class="accordion-item bg-transparent border-bottom border-secondary">
-                        <h2 class="accordion-header" id="${headingId}">
-                            <button class="accordion-button collapsed bg-transparent text-light shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}" aria-expanded="false" aria-controls="${collapseId}">
-                                <div class="d-flex flex-column text-start w-100 pe-3">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <div class="fw-semibold text-info"><i class="bi bi-chat-dots me-1"></i>${escapeHtml(item.subject || 'Feedback')}</div>
-                                        <span class="badge ${statusClass}">${statusLabel}</span>
-                                    </div>
-                                    <small class="text-white-50">${escapeHtml(createdAt)}</small>
-                                </div>
-                            </button>
-                        </h2>
-                        <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="${headingId}" data-bs-parent="#${accordionId}">
-                            <div class="accordion-body text-light opacity-75">
-                                ${escapeHtml(item.message || '')}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            html += `</div>`;
-            container.innerHTML = html;
-        }
-
-        function renderRewardHistory(rewards) {
-            const tbody = document.getElementById('rewardHistoryBody');
-            if (!tbody) return;
-
-            if (!rewards.length) {
-                tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-white-50">No reward history available yet.</td></tr>';
-                return;
+            const res = await apiPost('redeem_reward', {
+                id_number: profile.id_number,
+                item_name: itemName,
+                item_cost: parseInt(itemCost)
+            });
+            if (res.success) {
+                showToast(`Redeemed: ${itemName}! Ready for pickup.`);
+                document.getElementById('redeemItemSelect').value = '';
+                loadRewards();
+            } else {
+                showToast(res.message || 'Redemption failed.', 'error');
             }
+        });
 
-            tbody.innerHTML = rewards.map(item => `
-                <tr>
-                    <td>${item.created_at ? new Date(item.created_at).toLocaleString() : '-'}</td>
-                    <td>${escapeHtml(item.description || 'Reward')}</td>
-                    <td>${item.points ?? 0}</td>
-                </tr>
-            `).join('');
+        let userSoftwareCache = [];
+
+        function swFileIcon(filename) {
+            const ext = (filename || '').split('.').pop().toLowerCase();
+            const map = { exe: 'ri-settings-5-line', msi: 'ri-settings-5-line', zip: 'ri-file-zip-line', rar: 'ri-file-zip-line', '7z': 'ri-file-zip-line', iso: 'ri-disc-line', pdf: 'ri-file-pdf-line', txt: 'ri-file-text-line', doc: 'ri-file-word-line', docx: 'ri-file-word-line' };
+            return map[ext] || 'ri-file-line';
         }
 
-        function renderNotifications(notifications) {
-            const container = document.getElementById('notificationList');
-            if (!container) return;
-
-            if (!notifications.length) {
-                container.innerHTML = '<div class="announcement-empty">No notifications yet.</div>';
-                return;
-            }
-
-            const icons = {
-                announcement: 'bi-megaphone',
-                reservation: 'bi-inbox',
-                feedback: 'bi-chat-left-text',
-                reward: 'bi-trophy'
-            };
-
-            const labels = {
-                info: 'text-bg-info',
-                pending: 'text-bg-warning',
-                approved: 'text-bg-success',
-                rejected: 'text-bg-danger',
-                new: 'text-bg-secondary',
-                reviewed: 'text-bg-success',
-                success: 'text-bg-success'
-            };
-
-            container.innerHTML = notifications.map(item => `
-                <div class="feedback-item">
-                    <div class="feedback-chip"><i class="bi ${icons[item.type] || 'bi-bell'}"></i> ${escapeHtml(item.title || 'Notification')} | ${escapeHtml(item.created_at ? new Date(item.created_at).toLocaleString() : 'Now')}</div>
-                    <div class="mb-2">${escapeHtml(item.body || '')}</div>
-                    <span class="badge ${labels[item.status] || 'text-bg-info'}">${escapeHtml(String(item.status || 'info').toUpperCase())}</span>
-                </div>
-            `).join('');
-        }
-
-        function renderSoftwareAvailability(softwareItems) {
+        async function loadSoftware() {
             const tbody = document.getElementById('softwareListBody');
-            if (!tbody) return;
+            const filterLab = document.getElementById('softwareLabFilter')?.value || '';
+            
+            const res = await apiGet('get_software_uploads', `lab=${encodeURIComponent(filterLab)}`);
+            if (res.success) {
+                userSoftwareCache = res.software || [];
+                renderUserSoftwareTable(userSoftwareCache);
+            } else {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-5 text-danger">Failed to load software.</td></tr>`;
+            }
+        }
 
-            const items = Array.isArray(softwareItems) ? softwareItems : [];
-            if (!items.length) {
-                tbody.innerHTML = '<tr><td colspan="2" class="text-center py-4 text-white-50">No software availability data has been added yet.</td></tr>';
+        function renderUserSoftwareTable(uploads) {
+            const tbody = document.getElementById('softwareListBody');
+            if (!uploads || uploads.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-5 text-muted">No software available.</td></tr>`;
                 return;
             }
 
-            const grouped = items.reduce((accumulator, item) => {
-                const labRoom = item.lab_room || 'Unassigned';
-                if (!accumulator[labRoom]) accumulator[labRoom] = [];
-                accumulator[labRoom].push(item.software_name || 'Unknown software');
-                return accumulator;
-            }, {});
-
-            tbody.innerHTML = Object.keys(grouped).sort().map(labRoom => `
+            tbody.innerHTML = uploads.map(u => `
                 <tr>
-                    <td class="fw-semibold">${escapeHtml(labRoom)}</td>
+                    <td class="fw-bold">${u.title}</td>
+                    <td><span class="small text-muted">${u.description || '-'}</span></td>
+                    <td><span class="badge" style="background: var(--primary-violet); color:#fff;">${u.lab}</span></td>
                     <td>
-                        <div class="d-flex flex-wrap gap-2">
-                            ${grouped[labRoom].map(name => `<span class="badge bg-secondary">${escapeHtml(name)}</span>`).join('')}
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="${swFileIcon(u.filename)}" style="color: var(--accent-gold); font-size: 1.1rem;"></i>
+                            <span class="small">${u.filename}</span>
                         </div>
+                    </td>
+                    <td class="small text-muted">${u.size}</td>
+                    <td class="small text-muted">${new Date(u.date).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-outline-soft btn-sm px-3" style="border-radius: var(--btn-radius); font-size: 0.82rem;" onclick="downloadUserSoftware(${u.id})">
+                            <i class="ri-download-2-line"></i> Download
+                        </button>
                     </td>
                 </tr>
             `).join('');
         }
 
-        async function loadSoftwareAvailability() {
-            const tbody = document.getElementById('softwareListBody');
-            if (!tbody) return;
-
-            try {
-                const data = await apiGet('get_lab_software');
-                if (data.success) {
-                    renderSoftwareAvailability(data.software || []);
-                    return;
-                }
-
-                tbody.innerHTML = '<tr><td colspan="2" class="text-center py-4 text-white-50">Unable to load software availability.</td></tr>';
-            } catch (error) {
-                tbody.innerHTML = '<tr><td colspan="2" class="text-center py-4 text-white-50">Unable to load software availability.</td></tr>';
-            }
+        function downloadUserSoftware(id) {
+            const entry = userSoftwareCache.find(u => u.id == id);
+            if (!entry || !entry.dataUrl) { showToast('File not available.', 'error'); return; }
+            const a = document.createElement('a');
+            a.href = entry.dataUrl;
+            a.download = entry.filename;
+            a.click();
+            showToast(`Downloading ${entry.filename}…`);
         }
 
-        function logout() {
-            localStorage.removeItem(USER_KEY);
-            window.location.href = 'login.html';
-        }
+        document.getElementById('softwareFilterBtn').addEventListener('click', loadSoftware);
+        document.getElementById('softwareLabFilter').addEventListener('change', loadSoftware);
 
-        function readImageFile(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = () => reject(new Error('Could not read image'));
-                reader.readAsDataURL(file);
-            });
-        }
-
-        document.getElementById('logoutBtn')?.addEventListener('click', logout);
-        document.getElementById('logoutLink')?.addEventListener('click', function (e) {
-            e.preventDefault();
-            logout();
-        });
-
-        document.getElementById('profileForm').addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            profile.email = document.getElementById('profileEmail').value.trim();
-            profile.last_name = document.getElementById('profileLastName').value.trim();
-            profile.first_name = document.getElementById('profileFirstName').value.trim();
-            profile.middle_name = document.getElementById('profileMiddleName').value.trim();
-            profile.course = document.getElementById('profileCourse').value;
-            profile.year_level = document.getElementById('profileYearLevel').value;
-            profile.address = document.getElementById('profileAddress').value.trim();
-
-            localStorage.setItem(profileStorageKey, JSON.stringify(profile));
-            localStorage.setItem(USER_KEY, JSON.stringify({
-                ...baseUser,
-                ...profile
-            }));
-
-            fillProfileForm();
-            showToast('Profile updated successfully.', 'success');
-        });
-
-        document.getElementById('resetProfileBtn').addEventListener('click', function () {
-            profile.email = baseUser.email || profile.email;
-            profile.last_name = baseUser.last_name || profile.last_name;
-            profile.first_name = baseUser.first_name || profile.first_name;
-            profile.middle_name = baseUser.middle_name || '';
-            profile.course = baseUser.course || profile.course;
-            profile.year_level = String(baseUser.year_level || profile.year_level);
-            profile.address = baseUser.address || '';
-            profile.photo = defaultProfilePhoto;
-            fillProfileForm();
-            showToast('Profile reset to the saved account data.', 'warning');
-        });
-
-        document.getElementById('photoUpload').addEventListener('change', async function () {
-            const file = this.files && this.files[0];
-            if (!file) return;
-            if (!file.type.startsWith('image/')) {
-                showToast('Please select an image file.', 'error');
-                return;
-            }
-            const dataUrl = await readImageFile(file);
-            profile.photo = dataUrl;
-            localStorage.setItem(profileStorageKey, JSON.stringify(profile));
-            updateProfilePhoto(dataUrl);
-            showToast('Profile photo updated.', 'success');
-            this.value = '';
-        });
-
-        const cameraOverlay = document.getElementById('cameraOverlay');
-        const cameraVideo = document.getElementById('cameraVideo');
-        const cameraCanvas = document.getElementById('cameraCanvas');
-        const takePhotoBtn = document.getElementById('takePhotoBtn');
-        const closeCameraBtn = document.getElementById('closeCameraBtn');
-        const captureBtn = document.getElementById('captureBtn');
-        const switchCameraBtn = document.getElementById('switchCameraBtn');
-        let cameraStream = null;
-        let currentFacingMode = 'user';
-
-        async function startCamera() {
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                document.getElementById('photoUpload').setAttribute('capture', 'environment');
-                document.getElementById('photoUpload').click();
-                showToast('Camera capture is not supported here. Opening image picker instead.', 'warning');
-                return;
-            }
-            try {
-                if (cameraStream) {
-                    cameraStream.getTracks().forEach(track => track.stop());
-                }
-                cameraStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: currentFacingMode }
-                });
-                cameraVideo.srcObject = cameraStream;
-                cameraOverlay.classList.add('active');
-                cameraOverlay.setAttribute('aria-hidden', 'false');
-            } catch (error) {
-                showToast('Could not access the camera. You can upload an image instead.', 'error');
-                document.getElementById('photoUpload').setAttribute('capture', 'environment');
-                document.getElementById('photoUpload').click();
-            }
-        }
-
-        function stopCamera() {
-            if (cameraStream) {
-                cameraStream.getTracks().forEach(track => track.stop());
-                cameraStream = null;
-            }
-            cameraVideo.srcObject = null;
-            cameraOverlay.classList.remove('active');
-            cameraOverlay.setAttribute('aria-hidden', 'true');
-        }
-
-        takePhotoBtn.addEventListener('click', startCamera);
-        closeCameraBtn.addEventListener('click', stopCamera);
-        switchCameraBtn.addEventListener('click', async function () {
-            currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
-            await startCamera();
-            showToast(`Switched to ${currentFacingMode === 'user' ? 'front' : 'rear'} camera.`, 'warning');
-        });
-
-        captureBtn.addEventListener('click', async function () {
-            if (!cameraStream) return;
-            const [track] = cameraStream.getVideoTracks();
-            const settings = track.getSettings();
-            cameraCanvas.width = settings.width || cameraVideo.videoWidth;
-            cameraCanvas.height = settings.height || cameraVideo.videoHeight;
-            const ctx = cameraCanvas.getContext('2d');
-            ctx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
-            const dataUrl = cameraCanvas.toDataURL('image/jpeg', 0.92);
-            profile.photo = dataUrl;
-            localStorage.setItem(profileStorageKey, JSON.stringify(profile));
-            updateProfilePhoto(dataUrl);
-            stopCamera();
-            showToast('Photo captured and saved.', 'success');
-        });
-
-        cameraOverlay.addEventListener('click', function (e) {
-            if (e.target === cameraOverlay) stopCamera();
-        });
-
-        async function loadStudentDashboard() {
-            try {
-                const data = await apiGet('student_dashboard', `id_number=${encodeURIComponent(profile.id_number)}`);
-                if (!data.success) {
-                    showToast(data.message || 'Failed to load student data.', 'error');
-                    return;
-                }
-
-                if (data.user) {
-                    profile.remaining_sessions = Number(data.user.remaining_sessions ?? profile.remaining_sessions ?? 0);
-                    profile.reward_points = Number(data.user.reward_points ?? profile.reward_points ?? 0);
-                    profile.email = data.user.email || profile.email;
-                    profile.last_name = data.user.last_name || profile.last_name;
-                    profile.first_name = data.user.first_name || profile.first_name;
-                    profile.middle_name = data.user.middle_name || profile.middle_name;
-                    profile.course = data.user.course || profile.course;
-                    profile.year_level = String(data.user.year_level || profile.year_level);
-                    profile.address = data.user.address || profile.address;
-                    localStorage.setItem(USER_KEY, JSON.stringify({
-                        ...baseUser,
-                        ...profile,
-                        remaining_sessions: profile.remaining_sessions
-                    }));
-                }
-
-                const activeSessions = data.active_sessions || [];
-                const history = data.history || [];
-                const reservations = data.reservations || [];
-                const announcements = data.announcements || [];
-                const feedbacks = data.feedback || [];
-                const rewards = data.rewards || [];
-                const leaderboard = data.leaderboard || [];
-                const notifications = data.notifications || [];
-
-                const summary = data.summary_stats || {};
-                document.getElementById('statTotalHours').textContent = summary.total_hours || '0';
-                document.getElementById('statNumberSessions').textContent = summary.session_count || '0';
-                document.getElementById('statAvgDuration').textContent = summary.average_duration_formatted || '-';
-                document.getElementById('statLongestSession').textContent = summary.longest_session_formatted || '-';
-                document.getElementById('reservationSessions').value = profile.remaining_sessions;
-
-                const reserveBtn = document.querySelector('#reservationForm button[type="submit"]');
-                if (reserveBtn) {
-                    reserveBtn.disabled = profile.remaining_sessions <= 0;
-                }
-
-                const tbody = document.getElementById('historyBody');
-                const combined = [...activeSessions, ...history.filter(item => item.status !== 'active')];
-                if (!combined.length) {
-                    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-white-50">No session history available yet.</td></tr>';
-                } else {
-                    tbody.innerHTML = combined.map(item => {
-                        const statusLabel = item.status === 'active' ? '<span class="badge text-bg-success">Active</span>' : '<span class="badge text-bg-secondary">Completed</span>';
-                        const dateStr = item.time_in ? new Date(item.time_in).toLocaleDateString() : '-';
-                        const timeIn = item.time_in ? new Date(item.time_in).toLocaleTimeString() : '-';
-                        const timeOut = item.time_out ? new Date(item.time_out).toLocaleTimeString() : '-';
-                        const duration = item.duration_time || (item.elapsed_time ? item.elapsed_time : '-');
-                        return `
-                            <tr>
-                                <td>${dateStr}</td>
-                                <td>${timeIn}</td>
-                                <td>${timeOut}</td>
-                                <td>${duration}</td>
-                                <td>${item.lab_room || ''}</td>
-                                <td>${statusLabel}</td>
-                            </tr>
-                        `;
-                    }).join('');
-                }
-
-                renderReservationStatus(reservations);
-                renderAnnouncements(announcements);
-                renderFeedbacks(feedbacks);
-                renderRewardHistory(rewards);
-                renderNotifications(notifications);
-                loadSoftwareAvailability();
-
-                document.getElementById('rewardTotalPoints').textContent = `${profile.reward_points}`;
-                const currentStudent = leaderboard.find(item => item.id_number === profile.id_number);
-                const rewardRank = currentStudent ? `#${leaderboard.findIndex(item => item.id_number === profile.id_number) + 1}` : '-';
-                document.getElementById('rewardRank').textContent = rewardRank;
-
-                fillProfileForm();
-            } catch (error) {
-                showToast('Network error while loading student dashboard.', 'error');
-            }
-        }
-
-        document.getElementById('feedbackForm').addEventListener('submit', async function (e) {
-            e.preventDefault();
-
-            const subject = document.getElementById('feedbackSubject').value.trim();
-            const message = document.getElementById('feedbackMessage').value.trim();
-
-            if (!subject || !message) {
-                showToast('Subject and message are required.', 'error');
-                return;
-            }
-
-            const data = await apiPost('submit_feedback', {
-                id_number: profile.id_number,
-                subject,
-                message
-            });
-
-            if (data.success) {
-                showToast('Feedback submitted successfully.', 'success');
-                this.reset();
-                await loadStudentDashboard();
-            } else {
-                showToast(data.message || 'Failed to submit feedback.', 'error');
-            }
-        });
-
-        document.getElementById('reservationForm').addEventListener('submit', async function (e) {
-            e.preventDefault();
-            const labRoom = document.getElementById('reservationLab').value.trim();
-            const purpose = document.getElementById('reservationPurpose').value.trim();
-            const preferredTime = document.getElementById('reservationTime').value;
-            const preferredDate = document.getElementById('reservationDate').value;
-
-            if (!labRoom || !purpose || !preferredTime || !preferredDate) {
-                showToast('Please fill in the reservation details.', 'error');
-                return;
-            }
-
-            const data = await apiPost('create_reservation', {
-                id_number: profile.id_number,
-                lab_room: labRoom,
-                purpose,
-                preferred_date: preferredDate,
-                preferred_time: preferredTime
-            });
-
-            if (data.success) {
-                showToast('Reservation submitted successfully.', 'success');
-                this.reset();
-                document.getElementById('reservationIdNumber').value = profile.id_number;
-                document.getElementById('reservationName').value = fullName();
-                document.getElementById('reservationDate').value = new Date().toISOString().slice(0, 10);
-                document.getElementById('reservationLab').value = '';
-                document.querySelectorAll('.pc-box.selected').forEach(b => b.classList.remove('selected'));
-                document.getElementById('pcSelectedLabel').textContent = 'None selected';
-                await loadStudentDashboard();
-                loadPcGrid();
-            } else {
-                showToast(data.message || 'Failed to submit reservation.', 'error');
-            }
-        });
-
-        /* ── Theme Toggle ── */
-        const themeToggle = document.getElementById('themeToggle');
-        function applyTheme(theme) {
-            document.documentElement.setAttribute('data-theme', theme);
-            localStorage.setItem('ccs_theme', theme);
-            const icon = themeToggle.querySelector('i');
-            icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
-        }
-        themeToggle.addEventListener('click', function () {
-            const current = document.documentElement.getAttribute('data-theme') || 'dark';
-            applyTheme(current === 'dark' ? 'light' : 'dark');
-        });
-        applyTheme(localStorage.getItem('ccs_theme') || 'dark');
-
-        /* ── PC Grid ── */
-        const PC_COUNT = 50;
-        let occupiedPcs = [];
-
-        function renderPcGrid(occupiedList) {
-            occupiedPcs = occupiedList || [];
+        async function loadPcGrid() {
+            const res = await apiGet('lab_occupancy');
             const grid = document.getElementById('pcGrid');
-            if (!grid) return;
-            const currentSelected = document.getElementById('reservationLab').value;
+            const occupied = res.occupied || [];
+            const statuses = res.statuses || {};
             grid.innerHTML = '';
-            for (let i = 1; i <= PC_COUNT; i++) {
-                const pcId = `S${i}`;
-                const isOccupied = occupiedPcs.includes(pcId);
-                const isSelected = pcId === currentSelected;
+            for (let i = 1; i <= 50; i++) {
+                const id = `S${i}`;
+                const isOccupied = occupied.includes(id);
+                const adminStatus = statuses[id] || 'available';
                 const box = document.createElement('div');
-                box.className = `pc-box${isOccupied ? ' occupied' : ''}${isSelected ? ' selected' : ''}`;
-                box.dataset.pc = pcId;
-                box.innerHTML = `<i class="bi bi-pc-display"></i><span>${i}</span>`;
-                if (!isOccupied) {
-                    box.addEventListener('click', function () {
+
+                let statusClass = '';
+                let labelText = 'OK';
+                let selectable = false;
+
+                if (isOccupied) {
+                    statusClass = 'occupied';
+                    labelText = 'In Use';
+                } else if (adminStatus === 'maintenance') {
+                    statusClass = 'maintenance';
+                    labelText = 'Maint.';
+                } else if (adminStatus === 'out_of_order') {
+                    statusClass = 'out_of_order';
+                    labelText = 'Out of Order';
+                } else {
+                    selectable = true;
+                }
+
+                box.className = `pc-box${statusClass ? ' ' + statusClass : ''}`;
+                box.innerHTML = `<i class="ri-computer-line"></i><span class="pc-num">PC ${i}</span><span class="pc-label">${labelText}</span>`;
+                box.title = isOccupied ? 'Currently in use' : adminStatus !== 'available' ? adminStatus.replace('_', ' ') : `PC ${i} — Available`;
+
+                if (selectable) {
+                    box.onclick = () => {
                         document.querySelectorAll('.pc-box.selected').forEach(b => b.classList.remove('selected'));
-                        this.classList.add('selected');
-                        document.getElementById('reservationLab').value = pcId;
-                        document.getElementById('pcSelectedLabel').textContent = pcId;
-                    });
+                        box.classList.add('selected');
+                        document.getElementById('reservationLab').value = id;
+                        document.getElementById('pcSelectedLabel').textContent = id;
+                    };
                 }
                 grid.appendChild(box);
             }
         }
 
-        async function loadPcGrid() {
-            try {
-                const data = await apiGet('lab_occupancy');
-                renderPcGrid(data.occupied || []);
-            } catch (e) {
-                renderPcGrid([]);
+        document.getElementById('reservationForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const lab = document.getElementById('reservationLab').value;
+            const purpose = document.getElementById('reservationPurpose').value;
+            const date = document.getElementById('reservationDate').value;
+            const time = document.getElementById('reservationTime').value;
+            
+            if (!lab || !purpose || !date || !time) return showToast('Please complete all fields.', 'warning');
+            
+            const res = await apiPost('create_reservation', {
+                id_number: profile.id_number,
+                lab_room: lab,
+                purpose: purpose,
+                preferred_date: date,
+                preferred_time: time
+            });
+            
+            if (res.success) {
+                showToast('Reservation submitted successfully.');
+                setActiveSection('reservation-status');
+            } else {
+                showToast(res.message, 'error');
+            }
+        });
+
+        async function loadReservations() {
+            const res = await apiGet('student_reservations', `id_number=${profile.id_number}`);
+            const tbody = document.getElementById('reservationStatusBody');
+            if (res.success && res.reservations && res.reservations.length > 0) {
+                tbody.innerHTML = res.reservations.map(r => `
+                    <tr>
+                        <td>${r.preferred_date || '-'}</td>
+                        <td>${r.preferred_time || '-'}</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>${r.lab_room}</td>
+                        <td><span class="badge ${r.status === 'approved' ? 'bg-success' : r.status === 'pending' ? 'bg-warning text-dark' : 'bg-danger'}">${r.status}</span></td>
+                    </tr>
+                `).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No reservations yet.</td></tr>';
             }
         }
 
-        loadPcGrid();
+        document.getElementById('feedbackForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const subject = document.getElementById('feedbackSubject').value;
+            const message = document.getElementById('feedbackMessage').value;
+            
+            const res = await apiPost('create_feedback', {
+                id_number: profile.id_number,
+                subject,
+                message
+            });
+            
+            if (res.success) {
+                showToast('Feedback submitted.');
+                document.getElementById('feedbackForm').reset();
+                loadMyFeedback();
+            }
+        });
 
-        bindSectionLinks();
-        fillProfileForm();
-        loadStudentDashboard();
-        setActiveSection('home');
-        document.getElementById('statTotalHours').textContent = '0';
-        document.getElementById('statNumberSessions').textContent = '0';
-        document.getElementById('statAvgDuration').textContent = '-';
-        document.getElementById('statLongestSession').textContent = '-';
+        async function loadMyFeedback() {
+            const res = await apiGet('feedbacks', `id_number=${profile.id_number}`);
+            const list = document.getElementById('feedbackList');
+            if (res.success && res.feedbacks.length > 0) {
+                list.innerHTML = res.feedbacks.map(f => `
+                    <div class="mb-3 p-3 rounded" style="background: rgba(43, 18, 76, 0.03);">
+                        <div class="d-flex justify-content-between mb-1">
+                            <h6 class="fw-bold mb-0">${f.subject}</h6>
+                            <span class="badge ${f.status === 'reviewed' ? 'bg-success' : 'bg-warning'}">${f.status}</span>
+                        </div>
+                        <p class="small text-muted mb-2">${new Date(f.created_at).toLocaleDateString()}</p>
+                        <p class="mb-0 small">${f.message}</p>
+                    </div>
+                `).join('');
+            } else {
+                list.innerHTML = '<div class="feedback-empty">No feedback submitted.</div>';
+            }
+        }
+
+        async function loadNotifications() {
+            const res = await apiGet('notifications', `id_number=${profile.id_number}`);
+            const list = document.getElementById('notificationList');
+            if (res.success && res.notifications.length > 0) {
+                list.innerHTML = res.notifications.map(n => `
+                    <div class="mb-3 p-3 rounded" style="background: rgba(43, 18, 76, 0.03); border-left: 4px solid var(--accent-gold);">
+                        <h6 class="fw-bold mb-1">${n.title}</h6>
+                        <p class="small text-muted mb-2">${new Date(n.created_at).toLocaleString()}</p>
+                        <p class="mb-0 small">${n.body}</p>
+                    </div>
+                `).join('');
+            } else {
+                list.innerHTML = '<div class="announcement-empty">No notifications.</div>';
+            }
+        }
+
+        /* ── Profile Form Submit ── */
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const updated = {
+                first_name: document.getElementById('profileFirstName').value.trim(),
+                last_name: document.getElementById('profileLastName').value.trim(),
+                middle_name: document.getElementById('profileMiddleName').value.trim(),
+                email: document.getElementById('profileEmail').value.trim(),
+                course: document.getElementById('profileCourse').value,
+                year_level: document.getElementById('profileYearLevel').value,
+                address: document.getElementById('profileAddress').value.trim(),
+                photo: profile.photo
+            };
+            Object.assign(profile, updated);
+            localStorage.setItem(profileStorageKey, JSON.stringify(profile));
+            fillProfileData();
+            showToast('Profile updated successfully!');
+        });
+
+        /* ── Reset Profile ── */
+        document.getElementById('resetProfileBtn').addEventListener('click', function() {
+            fillProfileData();
+            showToast('Profile reset to saved values.', 'warning');
+        });
+
+        /* ── Photo Upload ── */
+        document.getElementById('photoUpload').addEventListener('change', function() {
+            const file = this.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const dataUrl = ev.target.result;
+                profile.photo = dataUrl;
+                document.getElementById('profilePhotoPreview').src = dataUrl;
+                document.getElementById('summaryPhoto').src = dataUrl;
+                const saved = JSON.parse(localStorage.getItem(profileStorageKey) || '{}');
+                saved.photo = dataUrl;
+                localStorage.setItem(profileStorageKey, JSON.stringify(saved));
+                showToast('Photo updated!');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        fillProfileData();
+        loadHomeData();
     </script>
 </body>
-
 </html>
